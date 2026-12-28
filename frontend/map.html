@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="map.pageTitle">Live Agricultural Map — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<!-- Leaflet CSS for Google Maps rendering -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+.map-page-layout { max-width: 1300px; margin: 24px auto; padding: 0 20px; }
+.map-filter-pill {
+  padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: #FFF;
+  transition: all 0.2s; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;
+}
+.map-filter-pill:hover, .map-filter-pill.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+}
+.map-filter-pill[data-role="worker"].active {
+  background: var(--accent); border-color: var(--accent);
+}
+.map-filter-pill[data-role="consumer"].active {
+  background: #1565C0; border-color: #1565C0;
+}
+.map-filter-pill[data-role="producer"].active {
+  background: #7b1fa2; border-color: #7b1fa2;
+}
+.city-select-dropdown {
+  padding: 7px 14px; border: 1px solid var(--border); border-radius: 20px;
+  font-family: inherit; font-size: 13px; outline: none; background: white; font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand"><span class="brand-icon">🌾</span> AgriConnect</a>
+  <div class="nav-search" id="nav-search-container"></div>
+  <div class="nav-links">
+    <a href="products.html" class="nav-link">🌾 <span data-i18n="common.products">Products</span></a>
+    <a href="workers.html" class="nav-link">👨‍🌾 <span data-i18n="common.workers">Workers</span></a>
+    <a href="map.html" class="nav-link active">🗺️ <span data-i18n="common.liveMap">Live Map</span></a>
+    <a href="chat.html" class="nav-link">💬 <span data-i18n="common.chat">Chat</span></a>
+    <a href="login.html" class="btn btn-outline btn-sm" data-i18n="common.login">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm" data-i18n="common.registerFree">Register Free</a>
+  </div>
+</nav>
+
+<div class="map-page-layout">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-size:26px;font-weight:800;color:var(--text)" data-i18n="map.title">🗺️ Live Farm &amp; Worker Google Map</h1>
+      <p style="font-size:13px;color:var(--text-muted)" data-i18n="map.subtitle">Explore live-registered farmers, workers, consumers &amp; producers across India. Click any pin to chat!</p>
+      <!-- Live user counter -->
+      <div id="map-user-count" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;font-weight:700">
+        <span style="color:var(--text-muted)" data-i18n="map.loadingPins">Loading user pins…</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="chat.html" class="btn btn-outline btn-sm"><i class="fas fa-comment"></i> <span data-i18n="common.openChat">Open Chat</span></a>
+      <button class="btn btn-primary btn-sm" onclick="window.fullAgriMap.locateUser()">
+        <i class="fas fa-crosshairs"></i> <span data-i18n="common.myLocation">My Location</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="map-section">
+    <div class="map-header">
+      <!-- Role Filters -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="map-filter-pill active" data-role="all" onclick="filterMapRole('all', this)" data-i18n="common.allPins">
+          🌐 All Pins
+        </div>
+        <div class="map-filter-pill" data-role="farmer" onclick="filterMapRole('farmer', this)" data-i18n="map.pillFarmers">
+          🌾 Farmers &amp; Produce
+        </div>
+        <div class="map-filter-pill" data-role="worker" onclick="filterMapRole('worker', this)" data-i18n="map.pillWorkers">
+          👨‍🌾 Farm Laborers
+        </div>
+        <div class="map-filter-pill" data-role="consumer" onclick="filterMapRole('consumer', this)" data-i18n="map.pillConsumers">
+          🛒 Consumers
+        </div>
+        <div class="map-filter-pill" data-role="producer" onclick="filterMapRole('producer', this)" data-i18n="map.pillProducers">
+          🏭 Producers
+        </div>
+      </div>
+
+      <!-- Map Layer & City Toolbar -->
+      <div class="map-toolbar">
+        <select class="city-select-dropdown" onchange="window.fullAgriMap.zoomToCity(this.value)">
+          <option value="Chikkamagaluru" data-city-zoom="Chikkamagaluru">📍 Zoom: Chikkamagaluru</option>
+          <option value="Shivamogga" data-city-zoom="Shivamogga">📍 Zoom: Shivamogga</option>
+          <option value="Mandya" data-city-zoom="Mandya">📍 Zoom: Mandya</option>
+          <option value="Mysuru" data-city-zoom="Mysuru">📍 Zoom: Mysuru</option>
+          <option value="Hubballi" data-city-zoom="Hubballi">📍 Zoom: Hubballi</option>
+          <option value="Belagavi" data-city-zoom="Belagavi">📍 Zoom: Belagavi</option>
+          <option value="Bengaluru" data-city-zoom="Bengaluru">📍 Zoom: Bengaluru</option>
+          <option value="Pune" data-city-zoom="Pune">📍 Zoom: Pune</option>
+          <option value="Nashik" data-city-zoom="Nashik">📍 Zoom: Nashik</option>
+          <option value="Ludhiana" data-city-zoom="Ludhiana">📍 Zoom: Ludhiana</option>
+          <option value="Indore" data-city-zoom="Indore">📍 Zoom: Indore</option>
+          <option value="Mumbai" data-city-zoom="Mumbai">📍 Zoom: Mumbai</option>
+          <option value="Ahmedabad" data-city-zoom="Ahmedabad">📍 Zoom: Ahmedabad</option>
+          <option value="Delhi" data-city-zoom="Delhi">📍 Zoom: Delhi</option>
+          <option value="Kolkata" data-city-zoom="Kolkata">📍 Zoom: Kolkata</option>
+          <option value="Hyderabad" data-city-zoom="Hyderabad">📍 Zoom: Hyderabad</option>
+          <option value="Jaipur" data-city-zoom="Jaipur">📍 Zoom: Jaipur</option>
+          <option value="Amritsar" data-city-zoom="Amritsar">📍 Zoom: Amritsar</option>
+        </select>
+
+        <div style="display:flex;gap:4px">
+          <button class="map-view-btn active" id="btn-road" onclick="setMapLayer('roadmap', this)" data-i18n="common.mapLayer">Map</button>
+          <button class="map-view-btn" id="btn-sat" onclick="setMapLayer('satellite', this)" data-i18n="common.satellite">🛰️ Satellite</button>
+          <button class="map-view-btn" id="btn-ter" onclick="setMapLayer('terrain', this)" data-i18n="common.terrain">⛰️ Terrain</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="agri-live-map" class="map-container-box"></div>
+  </div>
+
+  <!-- Legend & Instructions -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-top:20px">
+    <div class="stat-card">
+      <div class="stat-icon green">🌾</div>
+      <div class="stat-info">
+        <div style="font-weight:700;font-size:15px" data-i18n="map.legendGreenTitle">Green Pins = Farmers</div>
+        <div class="label" data-i18n="map.legendGreenDesc">Click to view farm size, harvested crops, and price per kg/quintal.</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber">👨‍🌾</div>
+      <div class="stat-info">
+        <div style="font-weight:700;font-size:15px" data-i18n="map.legendAmberTitle">Amber Pins = Farm Workers</div>
+        <div class="label" data-i18n="map.legendAmberDesc">Click to hire tomato cutters, wheat harvesters, or crop sprayers.</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">🛒</div>
+      <div class="stat-info">
+        <div style="font-weight:700;font-size:15px" data-i18n="map.legendBlueTitle">Blue &amp; Purple Pins = Consumers &amp; Producers</div>
+        <div class="label" data-i18n="map.legendBlueDesc">Consumers and agro processing companies procuring produce directly from farmers.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Leaflet JS CDN -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script src="js/map.js"></script>
+
+<script>
+function updateMapZoomOptions() {
+  if (!window.AgriI18n) return;
+  document.querySelectorAll('option[data-city-zoom]').forEach(opt => {
+    const city = opt.getAttribute('data-city-zoom');
+    opt.textContent = AgriI18n.t('map.zoomPrefix', { city: AgriI18n.translateValue('city', city) });
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  updateMapZoomOptions();
+  window.fullAgriMap = new AgriMap('agri-live-map', {
+    defaultCenter: [14.5204, 75.7224], // Centered on Karnataka farm belt
+    defaultZoom: 7,
+  });
+});
+window.addEventListener('agri:langchange', updateMapZoomOptions);
+
+function setMapLayer(type, btn) {
+  document.querySelectorAll('.map-view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.fullAgriMap.switchLayer(type);
+}
+
+function filterMapRole(role, pill) {
+  document.querySelectorAll('.map-filter-pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+  window.fullAgriMap.renderMarkers(role);
+}
+</script>
+</body>
+</html>

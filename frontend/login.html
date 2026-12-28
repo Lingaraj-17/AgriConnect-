@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="login.pageTitle">Login — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+body {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #FF8F00 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.login-card {
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+}
+.login-logo { text-align: center; margin-bottom: 24px; }
+.login-logo .icon { font-size: 44px; line-height: 1; }
+.login-logo h1 { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 6px; }
+.login-logo p { font-size: 13px; color: var(--text-muted); }
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.role-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 4px; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--border); font-size: 11px; font-weight: 700;
+  transition: all 0.2s; color: var(--text-muted);
+}
+.role-tab .emoji { font-size: 18px; }
+.role-tab:hover { border-color: var(--primary); color: var(--primary); background: #F1F8E9; }
+.role-tab.active { border-color: var(--primary); background: var(--primary); color: white; }
+.role-tab[data-role="worker"].active  { border-color: var(--accent); background: var(--accent); }
+.role-tab[data-role="consumer"].active{ border-color: #1565C0; background: #1565C0; }
+.role-tab[data-role="producer"].active{ border-color: #6A1B9A; background: #6A1B9A; }
+.role-tab[data-role="admin"].active   { border-color: #c62828; background: #c62828; }
+
+.input-with-icon { position: relative; }
+.input-with-icon .form-input { padding-left: 42px; padding-right: 42px; }
+.input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 15px; }
+.input-eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); }
+
+.error-banner {
+  background: #FFEBEE;
+  color: #C62828;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="login-logo">
+    <div class="icon">🌾</div>
+    <h1>AgriConnect</h1>
+    <p data-i18n="login.subtitle">Sign in to access your agricultural portal</p>
+  </div>
+
+  <!-- Role Selector -->
+  <div class="role-tabs">
+    <div class="role-tab active" data-role="farmer"><span class="emoji">🌾</span><span data-i18n="role.farmer">Farmer</span></div>
+    <div class="role-tab" data-role="worker"><span class="emoji">👨‍🌾</span><span data-i18n="role.worker">Worker</span></div>
+    <div class="role-tab" data-role="consumer"><span class="emoji">🛒</span><span data-i18n="role.consumer">Consumer</span></div>
+    <div class="role-tab" data-role="producer"><span class="emoji">🏭</span><span data-i18n="role.producer">Producer</span></div>
+    <div class="role-tab" data-role="admin"><span class="emoji">🔑</span><span data-i18n="role.admin">Admin</span></div>
+  </div>
+
+  <div class="error-banner" id="error-banner"></div>
+
+  <form id="login-form">
+    <div class="form-group">
+      <label class="form-label" data-i18n="login.phoneLabel">Phone Number</label>
+      <div class="input-with-icon">
+        <i class="fas fa-phone input-icon"></i>
+        <input type="tel" class="form-input" id="login-phone" data-i18n-placeholder="login.phonePlaceholder" placeholder="e.g. 9876543210" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" data-i18n="login.passwordLabel">Password</label>
+      <div class="input-with-icon">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" class="form-input" id="login-password" data-i18n-placeholder="login.passwordPlaceholder" placeholder="Enter password" required />
+        <i class="fas fa-eye input-eye" id="toggle-pwd"></i>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px" id="login-btn">
+      <i class="fas fa-sign-in-alt"></i> <span data-i18n="login.submit">Sign In to Account</span>
+    </button>
+  </form>
+
+  <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:18px">
+    <span data-i18n="login.noAccount">Don't have an account?</span> <a href="register.html" style="color:var(--primary);font-weight:700" data-i18n="common.registerFree">Register Free</a>
+  </div>
+  <div style="text-align:center;margin-top:10px">
+    <a href="index.html" style="font-size:12px;color:var(--text-muted)" data-i18n="common.backToHome">← Back to Homepage</a>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentRole = 'farmer';
+
+document.querySelectorAll('.role-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentRole = tab.dataset.role;
+  });
+});
+
+document.getElementById('toggle-pwd').addEventListener('click', () => {
+  const input = document.getElementById('login-password');
+  const icon = document.getElementById('toggle-pwd');
+  input.type = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'fas fa-eye input-eye' : 'fas fa-eye-slash input-eye';
+});
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const banner = document.getElementById('error-banner');
+  banner.style.display = 'none';
+
+  const T = (k, v) => window.AgriI18n ? AgriI18n.t(k, v) : k;
+  btn.innerHTML = `<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite"></span> ${T('login.authenticating')}`;
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone: document.getElementById('login-phone').value,
+        password: document.getElementById('login-password').value,
+        role: currentRole,
+      }),
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || T('login.authFailed'));
+
+    Auth.save(json.data.token, json.data.user.role, json.data.user.name, json.data.user.city);
+    // Store full user object for chat & other features
+    localStorage.setItem('agri_user', JSON.stringify(json.data.user));
+    agriToast(T('login.welcomeBack', { name: json.data.user.name }), 'success');
+    setTimeout(() => {
+      Auth.goToDashboard();
+    }, 600);
+  } catch (err) {
+    banner.textContent = '❌ ' + err.message;
+    banner.style.display = 'block';
+    btn.innerHTML = `<i class="fas fa-sign-in-alt"></i> <span data-i18n="login.submit">${T('login.submit')}</span>`;
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

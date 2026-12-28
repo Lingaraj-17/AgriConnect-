@@ -1,0 +1,515 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="worker.pageTitle">Worker Dashboard — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.section-card { background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm); }
+.section-card-title { font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px; }
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar" style="background:#2C3E50">
+  <div class="sidebar-brand" data-i18n="worker.hubTitle">👨‍🌾 Worker Hub</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-label" data-i18n="worker.servicesLabel">Worker Services</div>
+    <a href="#" class="sidebar-link active" data-section="dashboard"><i class="fas fa-th-large"></i> <span data-i18n="worker.navOverview">Overview</span></a>
+    <a href="#" class="sidebar-link" data-section="services"><i class="fas fa-hands-helping"></i> <span data-i18n="worker.navServices">My Listed Services</span></a>
+    <a href="#" class="sidebar-link" data-section="add-service"><i class="fas fa-plus-circle"></i> <span data-i18n="worker.navAddService">+ Add Service</span></a>
+    <a href="#" class="sidebar-link" data-section="bookings"><i class="fas fa-calendar-check"></i> <span data-i18n="worker.navBookings">Job Requests</span> <span id="bookings-badge" style="background:#FF8F00;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <div class="sidebar-label" data-i18n="worker.profileRatesLabel">Profile &amp; Rates</div>
+    <a href="#" class="sidebar-link" data-section="profile"><i class="fas fa-user"></i> <span data-i18n="worker.navProfile">Worker Profile</span></a>
+    <div class="sidebar-label" data-i18n="farmer.commLabel">Communication</div>
+    <a href="#" class="sidebar-link" data-section="notifications"><i class="fas fa-bell"></i> <span data-i18n="producer.navNotifications">Notifications</span> <span id="notif-sidebar-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="chat.html" class="sidebar-link"><i class="fas fa-comment-dots"></i> 💬 AgriChat <span id="chat-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <div class="sidebar-label" data-i18n="farmer.navLabel">Navigation</div>
+    <a href="map.html" class="sidebar-link"><i class="fas fa-map-marked-alt"></i> <span data-i18n="farmer.navMap">Live Google Map</span></a>
+    <a href="index.html" class="sidebar-link"><i class="fas fa-home"></i> <span data-i18n="common.viewMarketplace">View Marketplace</span></a>
+    <a href="#" class="sidebar-link" id="worker-logout"><i class="fas fa-sign-out-alt"></i> <span data-i18n="common.signOut">Sign Out</span></a>
+  </nav>
+</aside>
+
+<main class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="dashboard-title" id="page-title" data-i18n="worker.titleDashboard">👨‍🌾 Worker Overview</div>
+    <div class="topbar-search" id="nav-search-container"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <button type="button" class="notif-bell-btn" id="notif-bell-btn" onclick="openWorkerSection('notifications')" data-i18n-title="producer.navNotifications" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge-dot" id="notif-top-badge">0</span>
+      </button>
+      <span style="font-size:14px;color:var(--text-muted);white-space:nowrap"><span data-i18n="common.welcome">Welcome</span>, <strong id="user-name">Worker</strong></span>
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0" id="user-avatar">W</div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- OVERVIEW -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon amber">👨‍🌾</div><div class="stat-info"><div class="num" id="stat-services">0</div><div class="label" data-i18n="worker.statServices">Active Services</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">📅</div><div class="stat-info"><div class="num" id="stat-bookings">0</div><div class="label" data-i18n="worker.statBookings">Job Bookings</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">⭐</div><div class="stat-info"><div class="num" id="stat-rating">4.9</div><div class="label" data-i18n="worker.statRating">Worker Rating</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">💰</div><div class="stat-info"><div class="num" id="stat-wage">₹0</div><div class="label" data-i18n="worker.statWage">Monthly Earnings</div></div></div>
+      </div>
+
+      <!-- Services List -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="worker.myServicesTitle">🛠️ My Agricultural Services</span>
+          <button class="btn btn-accent btn-sm" style="margin-left:auto" onclick="showSection('add-service')" data-i18n="worker.addNewServiceBtn">+ Add New Service</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="worker.thServiceTitle">Service Title</th><th data-i18n="worker.thType">Type</th><th data-i18n="worker.thDailyRate">Daily Rate</th><th data-i18n="worker.thExperience">Experience</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="worker-services-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="worker.loadingServices">Loading your services...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div id="section-services" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="worker.allServicesTitle">👨‍🌾 All Listed Agricultural Services</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="worker.thTitle">Title</th><th data-i18n="worker.thType">Type</th><th data-i18n="worker.thDailyRate">Daily Rate</th><th data-i18n="worker.thExperience">Experience</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="all-worker-services-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD SERVICE -->
+    <div id="section-add-service" style="display:none">
+      <div class="section-card" style="max-width:640px">
+        <div class="section-card-title" data-i18n="worker.addCardTitle">➕ Offer New Farm Labor Service</div>
+        <form id="worker-add-form">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group">
+              <label class="form-label" data-i18n="worker.srvTitle">Service Title *</label>
+              <input class="form-input" id="new-srv-title" data-i18n-placeholder="worker.srvTitlePh" placeholder="e.g. Tomato Cutting &amp; Grading" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="worker.srvType">Service Type *</label>
+              <select class="form-input" id="new-srv-type" required>
+                <option value="cutting">🍅 Tomato &amp; Vegetable Cutting</option>
+                <option value="harvesting">🌾 Wheat &amp; Grain Harvesting</option>
+                <option value="spraying">🚿 Pesticide &amp; Fertilizer Spraying</option>
+                <option value="planting">🌱 Sowing &amp; Transplanting</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="worker.srvRate">Daily Wage Rate (₹ / Day) *</label>
+              <input type="number" class="form-input" id="new-srv-rate" placeholder="450" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="worker.srvExp">Years of Experience</label>
+              <input class="form-input" id="new-srv-exp" data-i18n-placeholder="worker.srvExpPh" placeholder="e.g. 7 Years" />
+            </div>
+            <div class="form-group" style="grid-column:span 2">
+              <label class="form-label" data-i18n="worker.srvSkills">Specific Skills (comma separated)</label>
+              <input class="form-input" id="new-srv-skills" data-i18n-placeholder="worker.srvSkillsPh" placeholder="e.g. Tomato Cutting, Trellis Tying, Crate Grading" />
+            </div>
+            <div class="form-group" style="grid-column:span 2">
+              <label class="form-label" data-i18n="worker.srvCity">District / City Location</label>
+              <input class="form-input" id="new-srv-city" data-i18n-placeholder="worker.srvCityPh" placeholder="e.g. Nashik, Pune" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="worker.srvDesc">Service Description</label>
+            <textarea class="form-input" id="new-srv-desc" rows="3" data-i18n-placeholder="worker.srvDescPh" placeholder="Describe your labor services, equipment used, group availability..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent" style="width:100%" data-i18n="worker.publishBtn">Publish Agricultural Service</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div id="section-bookings" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="worker.bookingsTitle">📅 Incoming Farm Work Bookings</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadWorkerBookings()"><i class="fas fa-sync-alt"></i> <span data-i18n="producer.notifRefresh">Refresh</span></button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="worker.thClient">Client</th><th data-i18n="worker.thWorkRequired">Work Required</th><th data-i18n="worker.thLocation">Location</th><th data-i18n="worker.thDuration">Duration</th><th data-i18n="worker.thEstEarnings">Est. Earnings</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="worker-bookings-body">
+              <tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="worker.loadingBookings">Loading job requests...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="section-notifications" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.notifTitle">🔔 Orders &amp; Message Notifications</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadWorkerBookings();loadWorkerUnreadMessages();"><i class="fas fa-sync-alt"></i> <span data-i18n="producer.notifRefresh">Refresh</span></button>
+        </div>
+        <div id="worker-notifications-list"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="section-profile" style="display:none">
+      <div class="section-card" style="max-width:520px">
+        <div class="section-card-title" data-i18n="worker.profileCardTitle">👤 Worker Profile Settings</div>
+        <form id="worker-profile-form">
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profName">Full Name</label><input class="form-input" id="wp-name" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profPhone">Phone</label><input class="form-input" id="wp-phone" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profCity">District / City</label><input class="form-input" id="wp-city" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="worker.dailyWageLabel">Daily Wage (₹)</label><input type="number" class="form-input" id="wp-rate" /></div>
+          <button type="submit" class="btn btn-accent" data-i18n="common.saveProfile">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+Auth.requireAuth(['worker']);
+
+const _wT = (k, v) => window.AgriI18n ? AgriI18n.t(k, v) : k;
+const _wTV = (t, v) => window.AgriI18n ? AgriI18n.translateValue(t, v) : v;
+let _wSection = 'dashboard';
+let _cachedWorkerServices = [];
+let _cachedWorkerUnread = [];
+let _cachedWorkerBookings = [];
+
+function escWorkerHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function openWorkerSection(name) {
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.toggle('active', l.dataset.section === name));
+  showSection(name);
+}
+
+function updateWorkerSelects() {
+  if (!window.AgriI18n) return;
+  const sel = document.getElementById('new-srv-type');
+  if (!sel) return;
+  const map = { cutting: `🍅 ${_wT('srv.cuttingOpt')}`, harvesting: `🌾 ${_wT('srv.harvesting')}`, spraying: `🚿 ${_wT('srv.sprayingOpt2')}`, planting: `🌱 ${_wT('srv.plantingOpt')}` };
+  Array.from(sel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+}
+
+document.getElementById('user-name').textContent = Auth.name() || _wT('role.worker');
+document.getElementById('user-avatar').textContent = (Auth.name() || 'W')[0].toUpperCase();
+
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    showSection(link.dataset.section);
+  });
+});
+
+function updateWorkerPageTitle(name) {
+  const titles = { dashboard: _wT('worker.titleDashboard'), services: _wT('worker.titleServices'), 'add-service': _wT('worker.titleAdd'), bookings: _wT('worker.titleBookings'), notifications: _wT('worker.titleNotifications'), profile: _wT('worker.titleProfile') };
+  document.getElementById('page-title').textContent = titles[name] || _wT('worker.titleDashboard');
+}
+
+function showSection(name) {
+  _wSection = name;
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('section-' + name);
+  if (target) target.style.display = 'block';
+
+  updateWorkerPageTitle(name);
+
+  if (name === 'dashboard' || name === 'services') loadWorkerServices();
+  if (name === 'dashboard' || name === 'bookings' || name === 'notifications') loadWorkerBookings();
+  if (name === 'notifications') loadWorkerUnreadMessages();
+}
+
+function bookingBadgeClass(status) {
+  if (status === 'confirmed' || status === 'completed') return 'badge-green';
+  if (status === 'pending') return 'badge-amber';
+  if (status === 'rejected' || status === 'cancelled') return 'badge-red';
+  return 'badge-blue';
+}
+
+function renderWorkerBookings(bookings) {
+  document.getElementById('stat-bookings').textContent = bookings.length;
+  const earnings = bookings
+    .filter(b => b.status === 'confirmed' || b.status === 'completed')
+    .reduce((sum, b) => sum + (Number(b.estimatedWage) || 0), 0);
+  document.getElementById('stat-wage').textContent = `₹${earnings.toLocaleString('en-IN')}`;
+
+  const pendingCount = bookings.filter(b => b.status === 'pending').length;
+  const bookingsBadge = document.getElementById('bookings-badge');
+  if (bookingsBadge) {
+    bookingsBadge.textContent = pendingCount;
+    bookingsBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+  }
+
+  const tbody = document.getElementById('worker-bookings-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = bookings.map(b => {
+    const clientId = b.client?._id || b.client || '';
+    const clientName = b.clientName || b.client?.name || _wT('role.farmer');
+    const clientRoleLabel = _wTV('role', b.clientRole || b.client?.role || 'farmer');
+    const daysText = `${b.days || 1} ${Number(b.days) === 1 ? _wT('common.day') : _wT('common.days')}`;
+    const st = b.status || 'pending';
+    return `
+      <tr>
+        <td><strong>${escWorkerHtml(clientName)}</strong><br><small style="color:var(--text-muted)">${escWorkerHtml(clientRoleLabel)}</small></td>
+        <td><strong>${escWorkerHtml(b.serviceTitle || '')}</strong>${b.notes ? `<br><small style="color:var(--text-muted)">${escWorkerHtml(b.notes)}</small>` : ''}</td>
+        <td>${escWorkerHtml(_wTV('city', b.location || '') || b.location || '-')}</td>
+        <td>${escWorkerHtml(daysText)}</td>
+        <td><strong>₹${(Number(b.estimatedWage) || 0).toLocaleString('en-IN')}</strong></td>
+        <td><span class="badge ${bookingBadgeClass(st)}">${escWorkerHtml(_wTV('status', st))}</span></td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${st === 'pending' ? `
+              <button type="button" class="btn btn-primary btn-sm" data-bk-id="${escWorkerHtml(b._id)}" data-bk-status="confirmed">✅ ${_wT('producer.acceptBtn')}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-bk-id="${escWorkerHtml(b._id)}" data-bk-status="rejected">✖ ${_wT('producer.rejectBtn')}</button>
+            ` : st === 'confirmed' ? `
+              <button type="button" class="btn btn-primary btn-sm" data-bk-id="${escWorkerHtml(b._id)}" data-bk-status="completed">✅ ${_wT('worker.markCompletedBtn')}</button>
+            ` : ''}
+            ${clientId ? `<a href="chat.html?chatWith=${encodeURIComponent(clientId)}" class="btn btn-outline btn-sm">💬 ${_wT('producer.msgBuyerBtn')}</a>` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)">${_wT('worker.noBookings')}</td></tr>`;
+
+  tbody.querySelectorAll('[data-bk-id]').forEach(btn => {
+    btn.addEventListener('click', () => updateBookingStatus(btn.dataset.bkId, btn.dataset.bkStatus));
+  });
+}
+
+async function loadWorkerBookings() {
+  try {
+    const res = await fetch(`${API_BASE}/bookings/my-bookings`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedWorkerBookings = json.data || [];
+    renderWorkerBookings(_cachedWorkerBookings);
+    renderWorkerNotifications();
+  } catch {
+    agriToast(_wT('worker.failedLoadBookings'), 'error');
+  }
+}
+
+async function updateBookingStatus(bookingId, status) {
+  try {
+    const res = await fetch(`${API_BASE}/bookings/${bookingId}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      const msg = status === 'confirmed'
+        ? _wT('worker.bookingAccepted')
+        : status === 'rejected'
+        ? _wT('worker.bookingRejected')
+        : _wT('worker.bookingCompleted');
+      agriToast(msg, 'success');
+      await loadWorkerBookings();
+    } else {
+      agriToast(json.message || _wT('worker.bookingUpdateFailed'), 'error');
+    }
+  } catch {
+    agriToast(_wT('worker.bookingUpdateFailed'), 'error');
+  }
+}
+
+async function loadWorkerUnreadMessages() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      _cachedWorkerUnread = (json.data?.conversations || []).filter(c => (c.unread || 0) > 0);
+      renderWorkerNotifications();
+    }
+  } catch {}
+}
+
+function renderWorkerNotifications() {
+  const unreadCount = _cachedWorkerUnread.reduce((sum, c) => sum + (c.unread || 0), 0);
+  const pendingJobs = _cachedWorkerBookings.filter(b => b.status === 'pending');
+  const total = pendingJobs.length + unreadCount;
+
+  ['notif-sidebar-badge', 'notif-top-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = total;
+    el.style.display = total > 0 ? 'inline-block' : 'none';
+  });
+
+  const container = document.getElementById('worker-notifications-list');
+  if (!container) return;
+
+  const items = [];
+  pendingJobs.forEach(job => {
+    const duration = `${job.days || 1} ${Number(job.days) === 1 ? _wT('common.day') : _wT('common.days')}`;
+    const msg = _wT('worker.notifJobRequest', {
+      client: job.clientName || job.client?.name || _wT('role.farmer'),
+      work: job.serviceTitle || job.notes || '',
+      duration,
+    });
+    items.push(`
+      <div class="notif-item delivery">
+        <div class="notif-icon">📅</div>
+        <div class="notif-body">
+          <div>${escWorkerHtml(msg)}</div>
+          <div class="notif-time">${escWorkerHtml([job.location, `₹${(Number(job.estimatedWage) || 0).toLocaleString('en-IN')}`].filter(Boolean).join(' • '))}</div>
+        </div>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openWorkerSection('bookings')">${_wT('worker.notifViewBookings')}</button>
+      </div>
+    `);
+  });
+
+  _cachedWorkerUnread.forEach(c => {
+    const msg = _wT('producer.notifUnreadMsg', { name: c.name || 'User', count: c.unread });
+    items.push(`
+      <div class="notif-item message">
+        <div class="notif-icon">💬</div>
+        <div class="notif-body">
+          <div>${escWorkerHtml(msg)}</div>
+          <div class="notif-time">${escWorkerHtml(c.lastMessage || '')}</div>
+        </div>
+        <a href="chat.html?chatWith=${encodeURIComponent(c.userId)}" class="btn btn-outline btn-sm">${_wT('producer.notifReplyChat')}</a>
+      </div>
+    `);
+  });
+
+  container.innerHTML = items.length > 0
+    ? items.join('')
+    : `<div style="text-align:center;padding:32px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:8px">🔔</div>${_wT('worker.notifEmpty')}</div>`;
+}
+
+function renderWorkerServices(services) {
+  document.getElementById('stat-services').textContent = services.length;
+
+  const rows = services.map(s => `
+      <tr>
+        <td><strong>${s.title}</strong></td>
+        <td><span class="badge badge-amber">${_wTV('serviceType', s.serviceType)}</span></td>
+        <td><strong>₹${s.dailyRate}</strong> / ${_wT('common.day')}</td>
+        <td>${s.experience || '5 Years'}</td>
+        <td><span class="badge badge-green">${_wT('status.available')}</span></td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteService('${s._id}')">🗑 ${_wT('common.delete')}</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)">${_wT('worker.noServices')}</td></tr>`;
+
+  document.getElementById('worker-services-body').innerHTML = rows;
+  if (document.getElementById('all-worker-services-body')) {
+    document.getElementById('all-worker-services-body').innerHTML = rows;
+  }
+}
+
+async function loadWorkerServices() {
+  try {
+    const res = await fetch(`${API_BASE}/workers/my-services`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedWorkerServices = json.data || [];
+    renderWorkerServices(_cachedWorkerServices);
+  } catch {
+    agriToast(_wT('worker.failedLoadServices'), 'error');
+  }
+}
+
+async function deleteService(id) {
+  if (!confirm(_wT('worker.confirmDelete'))) return;
+  try {
+    const res = await fetch(`${API_BASE}/workers/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_wT('worker.deleted'), 'success');
+      loadWorkerServices();
+    }
+  } catch {
+    agriToast(_wT('worker.deleteFailed'), 'error');
+  }
+}
+
+document.getElementById('worker-add-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById('new-srv-title').value,
+    serviceType: document.getElementById('new-srv-type').value,
+    dailyRate: document.getElementById('new-srv-rate').value,
+    experience: document.getElementById('new-srv-exp').value,
+    skills: document.getElementById('new-srv-skills').value,
+    city: document.getElementById('new-srv-city').value,
+    description: document.getElementById('new-srv-desc').value,
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/workers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_wT('worker.publishSuccess'), 'success');
+      e.target.reset();
+      showSection('services');
+    } else {
+      agriToast(json.message || _wT('worker.publishFailed'), 'error');
+    }
+  } catch {
+    agriToast(_wT('worker.submitError'), 'error');
+  }
+});
+
+document.getElementById('worker-logout').addEventListener('click', () => {
+  Auth.clear();
+  window.location.href = 'login.html';
+});
+
+window.addEventListener('agri:langchange', () => {
+  updateWorkerSelects();
+  updateWorkerPageTitle(_wSection);
+  renderWorkerServices(_cachedWorkerServices);
+  renderWorkerBookings(_cachedWorkerBookings);
+  renderWorkerNotifications();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateWorkerSelects();
+  showSection('dashboard');
+  loadWorkerBookings();
+  loadWorkerUnreadMessages();
+  setInterval(() => {
+    loadWorkerBookings();
+    loadWorkerUnreadMessages();
+  }, 10000);
+});
+</script>
+</body>
+</html>
+

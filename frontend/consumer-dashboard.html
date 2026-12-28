@@ -1,0 +1,303 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="consumer.pageTitle">Consumer Dashboard — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.section-card { background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm); }
+.section-card-title { font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px; }
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar" style="background:#1565C0">
+  <div class="sidebar-brand" data-i18n="consumer.portalTitle">🛒 Consumer Portal</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-label" data-i18n="consumer.ordersLabel">Consumer Orders</div>
+    <a href="#" class="sidebar-link active" data-section="dashboard"><i class="fas fa-th-large"></i> <span data-i18n="farmer.navDashboard">Dashboard</span></a>
+    <a href="#" class="sidebar-link" data-section="orders"><i class="fas fa-box-open"></i> <span data-i18n="consumer.navOrders">My Produce Orders</span></a>
+    <a href="products.html" class="sidebar-link"><i class="fas fa-shopping-cart"></i> <span data-i18n="consumer.navBuy">Buy Fresh Produce</span></a>
+    <a href="map.html" class="sidebar-link"><i class="fas fa-map-marked-alt"></i> <span data-i18n="farmer.navMap">Live Google Map</span></a>
+    <div class="sidebar-label" data-i18n="farmer.commLabel">Communication</div>
+    <a href="#" class="sidebar-link" data-section="notifications"><i class="fas fa-bell"></i> <span data-i18n="producer.navNotifications">Notifications</span> <span id="notif-sidebar-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="chat.html" class="sidebar-link"><i class="fas fa-comment-dots"></i> 💬 AgriChat <span id="chat-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <div class="sidebar-label" data-i18n="consumer.accountLabel">Account</div>
+    <a href="index.html" class="sidebar-link"><i class="fas fa-home"></i> <span data-i18n="common.viewMarketplace">View Marketplace</span></a>
+    <a href="#" class="sidebar-link" id="consumer-logout"><i class="fas fa-sign-out-alt"></i> <span data-i18n="common.signOut">Sign Out</span></a>
+  </nav>
+</aside>
+
+<main class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="dashboard-title" id="page-title" data-i18n="consumer.titleDashboard">🛒 Consumer Dashboard</div>
+    <div class="topbar-search" id="nav-search-container"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <button type="button" class="notif-bell-btn" id="notif-bell-btn" onclick="openConsumerSection('notifications')" data-i18n-title="producer.navNotifications" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge-dot" id="notif-top-badge">0</span>
+      </button>
+      <span style="font-size:14px;color:var(--text-muted);white-space:nowrap"><span data-i18n="consumer.labelPrefix">Consumer:</span> <strong id="user-name">Consumer</strong></span>
+      <div style="width:38px;height:38px;border-radius:50%;background:#1565C0;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0" id="user-avatar">C</div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon green">📦</div><div class="stat-info"><div class="num" id="stat-consumer-orders">0</div><div class="label" data-i18n="consumer.statOrders">Total Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🚚</div><div class="stat-info"><div class="num" id="stat-active-deliveries">0</div><div class="label" data-i18n="consumer.statInDelivery">In Delivery</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">✅</div><div class="stat-info"><div class="num" id="stat-delivered-orders">0</div><div class="label" data-i18n="consumer.statDelivered">Delivered Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">💰</div><div class="stat-info"><div class="num" id="stat-spent">₹0</div><div class="label" data-i18n="consumer.statSpent">Total Spent</div></div></div>
+      </div>
+
+      <!-- Recent Orders Table -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="consumer.recentTitle">📦 My Recent Orders</span>
+          <a href="products.html" class="btn btn-primary btn-sm" style="margin-left:auto" data-i18n="consumer.orderBtn">+ Order Produce</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="consumer.thOrderNum">Order #</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="role.farmer">Farmer</th><th data-i18n="farmer.thQuantity">Quantity</th><th data-i18n="farmer.thTotalAmount">Total Amount</th><th data-i18n="consumer.thDeliveryStatus">Delivery Status</th></tr></thead>
+            <tbody id="consumer-orders-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="consumer.loadingOrders">Loading your orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick Action Card -->
+      <div class="section-card" style="text-align:center;padding:30px">
+        <div style="font-size:44px;margin-bottom:10px">🌾</div>
+        <h3 style="font-size:18px;font-weight:700" data-i18n="consumer.ctaProduceTitle">Need Fresh Farm Produce?</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px" data-i18n="consumer.ctaProduceDesc">Browse wheat, rice, tomatoes, mangoes, and cashew nuts direct from verified farmers.</p>
+        <a href="products.html" class="btn btn-primary btn-sm" data-i18n="consumer.ctaProduceBtn">Explore Produce Catalog →</a>
+      </div>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div id="section-orders" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="consumer.allOrdersTitle">📦 Complete Order History &amp; Tracking</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="consumer.thOrderNum">Order #</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="role.farmer">Farmer</th><th data-i18n="farmer.thQuantity">Quantity</th><th data-i18n="farmer.thTotalAmount">Total Amount</th><th data-i18n="farmer.thStatus">Status</th></tr></thead>
+            <tbody id="all-consumer-orders-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- NOTIFICATIONS VIEW -->
+    <div id="section-notifications" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.notifTitle">🔔 Orders &amp; Message Notifications</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadConsumerNotifications()"><i class="fas fa-sync-alt"></i> <span data-i18n="producer.notifRefresh">Refresh</span></button>
+        </div>
+        <div id="consumer-notifications-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+Auth.requireAuth(['consumer']);
+
+const _cT = (k, v) => window.AgriI18n ? AgriI18n.t(k, v) : k;
+const _cTV = (t, v) => window.AgriI18n ? AgriI18n.translateValue(t, v) : v;
+let _cSection = 'dashboard';
+let _cachedConsumerOrders = [];
+let _cachedConsumerUnread = [];
+
+function escConsumerHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function updateConsumerPageTitle(sec) {
+  const titles = {
+    dashboard: _cT('consumer.titleDashboard'),
+    orders: _cT('consumer.titleOrders'),
+    notifications: _cT('consumer.titleNotifications'),
+  };
+  document.getElementById('page-title').textContent = titles[sec] || _cT('consumer.titleDashboard');
+}
+
+function openConsumerSection(sec) {
+  _cSection = sec;
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.toggle('active', l.dataset.section === sec));
+  ['dashboard', 'orders', 'notifications'].forEach(s => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.style.display = s === sec ? 'block' : 'none';
+  });
+  updateConsumerPageTitle(sec);
+  if (sec === 'notifications') loadConsumerNotifications();
+  if (sec === 'orders') loadConsumerOrders();
+}
+
+document.getElementById('user-name').textContent = Auth.name() || _cT('role.consumer');
+document.getElementById('user-avatar').textContent = (Auth.name() || 'C')[0].toUpperCase();
+
+function renderConsumerOrders(orders) {
+  document.getElementById('stat-consumer-orders').textContent = orders.length;
+  document.getElementById('stat-active-deliveries').textContent = orders.filter(o => o.status === 'pending' || o.status === 'confirmed' || o.status === 'out_for_delivery').length;
+  document.getElementById('stat-delivered-orders').textContent = orders.filter(o => o.status === 'delivered').length;
+  const spent = orders.reduce((sum, o) => sum + (o.totalPrice || 0), 0);
+  document.getElementById('stat-spent').textContent = `₹${spent.toLocaleString('en-IN')}`;
+
+  const rows = orders.map(o => `
+      <tr>
+        <td><code>#${escConsumerHtml(o._id.slice(-6))}</code></td>
+        <td><strong>${escConsumerHtml(o.productTitle || o.product?.title || _cT('farmer.thProduce'))}</strong></td>
+        <td>${escConsumerHtml(o.sellerName || o.seller?.name || _cT('role.farmer'))}</td>
+        <td>${o.quantity} ${escConsumerHtml(_cTV('unit', o.unit || 'kg'))}</td>
+        <td><strong>₹${(o.totalPrice || 0).toLocaleString('en-IN')}</strong></td>
+        <td><span class="badge badge-${o.status === 'delivered' ? 'green' : o.status === 'pending' ? 'amber' : (o.status === 'rejected' || o.status === 'cancelled') ? 'red' : 'blue'}">${escConsumerHtml(_cTV('status', o.status))}</span></td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)"><a href="products.html" style="color:var(--primary);font-weight:700">${_cT('consumer.noOrders')}</a></td></tr>`;
+
+  document.getElementById('consumer-orders-body').innerHTML = rows;
+  if (document.getElementById('all-consumer-orders-body')) {
+    document.getElementById('all-consumer-orders-body').innerHTML = rows;
+  }
+}
+
+async function loadConsumerOrders() {
+  try {
+    const res = await fetch(`${API_BASE}/orders/my-orders`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedConsumerOrders = json.data || [];
+    renderConsumerOrders(_cachedConsumerOrders);
+    renderConsumerNotifications();
+  } catch {
+    agriToast(_cT('common.failedToLoadOrders'), 'error');
+  }
+}
+
+async function loadConsumerUnreadMessages() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      _cachedConsumerUnread = (json.data?.conversations || []).filter(c => (c.unread || 0) > 0);
+      renderConsumerNotifications();
+    }
+  } catch {}
+}
+
+function loadConsumerNotifications() {
+  loadConsumerOrders();
+  loadConsumerUnreadMessages();
+}
+
+function renderConsumerNotifications() {
+  const unreadCount = _cachedConsumerUnread.reduce((sum, c) => sum + (c.unread || 0), 0);
+  const total = _cachedConsumerOrders.length + unreadCount;
+
+  ['notif-sidebar-badge', 'notif-top-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = total;
+    el.style.display = total > 0 ? 'inline-block' : 'none';
+  });
+
+  const container = document.getElementById('consumer-notifications-list');
+  if (!container) return;
+
+  const items = [];
+  _cachedConsumerOrders.forEach(o => {
+    const prod = o.productTitle || o.product?.title || _cT('farmer.thProduce');
+    const seller = o.sellerName || o.seller?.name || _cT('role.farmer');
+    const unit = _cTV('unit', o.unit || 'kg');
+    let cls = 'order', icon = '📦', msg = '';
+    if (o.status === 'confirmed') {
+      cls = 'order'; icon = '✅';
+      msg = _cT('consumer.notifConfirmed', { seller, product: prod, qty: o.quantity, unit });
+    } else if (o.status === 'out_for_delivery') {
+      cls = 'delivery'; icon = '🚚';
+      msg = _cT('consumer.notifOutForDelivery', { seller, product: prod });
+    } else if (o.status === 'delivered') {
+      cls = 'success'; icon = '🎉';
+      msg = _cT('consumer.notifDelivered', { seller, product: prod });
+    } else if (o.status === 'rejected' || o.status === 'cancelled') {
+      cls = 'alert'; icon = '⚠️';
+      msg = _cT('consumer.notifRejected', { seller, product: prod, status: _cTV('status', o.status) });
+    } else {
+      cls = 'order'; icon = '⏳';
+      msg = _cT('consumer.notifPending', { product: prod, qty: o.quantity, unit });
+    }
+
+    const metaParts = [`#${String(o._id || '').slice(-6)}`, `₹${(Number(o.totalPrice) || 0).toLocaleString('en-IN')}`];
+    if (o.deliveryPartner) metaParts.push(o.deliveryPartner);
+    if (o.trackingId) metaParts.push(o.trackingId);
+    if (o.deliveryDate) metaParts.push(o.deliveryDate);
+
+    items.push(`
+      <div class="notif-item ${cls}">
+        <div class="notif-icon">${icon}</div>
+        <div class="notif-body">
+          <div>${escConsumerHtml(msg)}</div>
+          <div class="notif-time">${escConsumerHtml(metaParts.join(' • '))}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openConsumerSection('orders')">${_cT('consumer.notifViewOrders')}</button>
+      </div>
+    `);
+  });
+
+  _cachedConsumerUnread.forEach(c => {
+    const msg = _cT('producer.notifUnreadMsg', { name: c.name || 'User', count: c.unread });
+    items.push(`
+      <div class="notif-item message">
+        <div class="notif-icon">💬</div>
+        <div class="notif-body">
+          <div>${escConsumerHtml(msg)}</div>
+          <div class="notif-time">${escConsumerHtml(c.lastMessage || '')}</div>
+        </div>
+        <a href="chat.html?chatWith=${encodeURIComponent(c.userId)}" class="btn btn-outline btn-sm">${_cT('producer.notifReplyChat')}</a>
+      </div>
+    `);
+  });
+
+  container.innerHTML = items.length > 0
+    ? items.join('')
+    : `<div style="text-align:center;padding:32px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:8px">🔔</div>${_cT('consumer.notifEmpty')}</div>`;
+}
+
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    openConsumerSection(link.dataset.section);
+  });
+});
+
+document.getElementById('consumer-logout').addEventListener('click', () => {
+  Auth.clear();
+  window.location.href = 'login.html';
+});
+
+window.addEventListener('agri:langchange', () => {
+  updateConsumerPageTitle(_cSection);
+  renderConsumerOrders(_cachedConsumerOrders);
+  renderConsumerNotifications();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadConsumerNotifications();
+  setInterval(loadConsumerNotifications, 10000);
+});
+</script>
+</body>
+</html>
+

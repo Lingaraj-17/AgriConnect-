@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="workers.pageTitle">Agricultural Worker Marketplace — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.page-container { max-width: 1200px; margin: 30px auto; padding: 0 24px; }
+.filters-bar {
+  background: white; border-radius: var(--radius); padding: 18px 24px;
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  margin-bottom: 28px; flex-wrap: wrap;
+}
+.cat-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat-pill {
+  padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: #F9FBF9;
+  transition: all 0.2s; color: var(--text-muted);
+}
+.cat-pill:hover, .cat-pill.active {
+  background: var(--accent); color: white; border-color: var(--accent);
+}
+.filter-inputs { display: flex; gap: 12px; align-items: center; }
+.filter-input {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: 20px;
+  font-family: inherit; font-size: 13px; outline: none; background: #FFF;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand"><span class="brand-icon">🌾</span> AgriConnect</a>
+  <div class="nav-search" id="nav-search-container"></div>
+  <div class="nav-links">
+    <a href="products.html" class="nav-link">🌾 <span data-i18n="common.products">Products</span></a>
+    <a href="workers.html" class="nav-link active">👨‍🌾 <span data-i18n="common.workers">Workers</span></a>
+    <a href="map.html" class="nav-link">🗺️ <span data-i18n="common.map">Map</span></a>
+    <a href="login.html" class="btn btn-outline btn-sm" data-i18n="common.login">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm" data-i18n="common.registerFree">Register Free</a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:28px;font-weight:800;color:var(--text)" data-i18n="workers.title">👨‍🌾 Agricultural Worker Marketplace</h1>
+    <p style="font-size:14px;color:var(--text-muted)" data-i18n="workers.subtitle">Hire verified farm laborers for tomato cutting, wheat harvesting, planting, and spraying</p>
+  </div>
+
+  <div class="filters-bar">
+    <div class="cat-pills">
+      <div class="cat-pill active" data-type="all" data-i18n="srv.all">All Services</div>
+      <div class="cat-pill" data-type="cutting">🍅 <span data-i18n="srv.cutting">Tomato Cutting &amp; Sorting</span></div>
+      <div class="cat-pill" data-type="harvesting">🌾 <span data-i18n="srv.harvesting">Wheat &amp; Grain Harvesting</span></div>
+      <div class="cat-pill" data-type="spraying">🚿 <span data-i18n="srv.spraying">Crop Spraying</span></div>
+      <div class="cat-pill" data-type="planting">🌱 <span data-i18n="srv.planting">Sowing &amp; Planting</span></div>
+    </div>
+    <div class="filter-inputs">
+      <input type="text" class="filter-input" id="worker-city" data-i18n-placeholder="workers.cityPlaceholder" placeholder="City (e.g. Nashik)" style="width:170px" />
+      <button class="btn btn-accent btn-sm" onclick="fetchWorkers()"><i class="fas fa-filter"></i> <span data-i18n="common.apply">Apply</span></button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:18px" id="workers-list">
+    <div style="text-align:center;padding:50px">
+      <div style="display:inline-block;width:30px;height:30px;border:3px solid #FFCC80;border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentServiceType = 'all';
+let _cachedWorkers = [];
+
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentServiceType = pill.dataset.type;
+    fetchWorkers();
+  });
+});
+
+function renderWorkers(workers) {
+  const container = document.getElementById('workers-list');
+  const T = (k) => window.AgriI18n ? AgriI18n.t(k) : k;
+  const TV = (type, v) => window.AgriI18n ? AgriI18n.translateValue(type, v) : v;
+
+  if (workers.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:60px;color:var(--text-muted);background:white;border-radius:var(--radius)">
+        <div style="font-size:48px;margin-bottom:10px">👨‍🌾</div>
+        <h3>${T('workers.emptyTitle')}</h3>
+        <p style="font-size:13px">${T('workers.emptySub')}</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = workers.map(w => `
+    <div class="worker-card">
+      <div class="worker-avatar">${(w.worker?.name || w.title || 'W')[0].toUpperCase()}</div>
+      <div class="worker-info">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="worker-name">${w.title}</div>
+          <span class="badge badge-amber">${TV('serviceType', w.serviceType)}</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin:3px 0">
+          ${T('workers.workerLabel')} <strong>${w.worker?.name || T('workers.verifiedLaborer')}</strong> • ${T('workers.expLabel')} <strong>${w.experience || '5+ Years'}</strong>
+        </div>
+        <div class="worker-rate">₹${w.dailyRate} / ${T('common.day')}</div>
+        <div class="worker-desc">${w.description}</div>
+        <div class="worker-skills">
+          ${(w.skills || []).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        </div>
+      </div>
+      <div style="text-align:right;min-width:140px">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px">
+          <i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> ${TV('city', w.location?.city || '') || T('common.india')}
+        </div>
+        <div style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:12px">
+          <i class="fas fa-check-circle"></i> ${w.availability || T('status.available')}
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="openHireModal('${w._id}', '${String(w.title).replace(/'/g, "\\'")}', ${w.dailyRate})">
+          ${T('common.hireWorker')}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function fetchWorkers() {
+  const container = document.getElementById('workers-list');
+  container.innerHTML = `<div style="text-align:center;padding:40px"><div style="display:inline-block;width:26px;height:26px;border:3px solid #FFCC80;border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite"></div></div>`;
+
+  const city = document.getElementById('worker-city').value.trim();
+  let url = `${API_BASE}/workers?limit=30`;
+  if (currentServiceType !== 'all') url += `&serviceType=${currentServiceType}`;
+  if (city) url += `&city=${encodeURIComponent(city)}`;
+
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    _cachedWorkers = json.data?.workers || [];
+    renderWorkers(_cachedWorkers);
+  } catch (err) {
+    const msg = window.AgriI18n ? AgriI18n.t('common.failedToLoadWorkers') : 'Failed to load worker services.';
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:red">${msg}</div>`;
+  }
+}
+
+window.addEventListener('agri:langchange', () => {
+  renderWorkers(_cachedWorkers);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  fetchWorkers();
+});
+</script>
+</body>
+</html>

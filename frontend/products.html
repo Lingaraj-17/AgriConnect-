@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="products.pageTitle">Farm Produce Marketplace — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.page-container { max-width: 1200px; margin: 30px auto; padding: 0 24px; }
+.filters-bar {
+  background: white; border-radius: var(--radius); padding: 18px 24px;
+  display: flex; gap: 16px; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  margin-bottom: 28px; flex-wrap: wrap;
+}
+.cat-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat-pill {
+  padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: #F9FBF9;
+  transition: all 0.2s; color: var(--text-muted);
+}
+.cat-pill:hover, .cat-pill.active {
+  background: var(--primary); color: white; border-color: var(--primary);
+}
+.filter-inputs { display: flex; gap: 12px; align-items: center; }
+.filter-input {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: 20px;
+  font-family: inherit; font-size: 13px; outline: none; background: #FFF;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-brand"><span class="brand-icon">🌾</span> AgriConnect</a>
+  <div class="nav-search" id="nav-search-container"></div>
+  <div class="nav-links">
+    <a href="products.html" class="nav-link active">🌾 <span data-i18n="common.products">Products</span></a>
+    <a href="workers.html" class="nav-link">👨‍🌾 <span data-i18n="common.workers">Workers</span></a>
+    <a href="map.html" class="nav-link">🗺️ <span data-i18n="common.map">Map</span></a>
+    <a href="login.html" class="btn btn-outline btn-sm" data-i18n="common.login">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm" data-i18n="common.registerFree">Register Free</a>
+  </div>
+</nav>
+
+<div class="page-container">
+  <div style="margin-bottom:24px">
+    <h1 style="font-size:28px;font-weight:800;color:var(--text)" data-i18n="products.title">🌾 Farm Produce Marketplace</h1>
+    <p style="font-size:14px;color:var(--text-muted)" data-i18n="products.subtitle">Fresh crops, fruits, vegetables, and nuts direct from Indian farms</p>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="cat-pills">
+      <div class="cat-pill active" data-cat="all" data-i18n="cat.all">All Produce</div>
+      <div class="cat-pill" data-cat="crops">🌾 <span data-i18n="cat.crops">Crops &amp; Grains</span></div>
+      <div class="cat-pill" data-cat="fruits">🍎 <span data-i18n="cat.fruits">Fresh Fruits</span></div>
+      <div class="cat-pill" data-cat="vegetables">🥦 <span data-i18n="cat.vegetables">Vegetables</span></div>
+      <div class="cat-pill" data-cat="nuts">🥜 <span data-i18n="cat.nutsSeeds">Nuts &amp; Seeds</span></div>
+    </div>
+    <div class="filter-inputs">
+      <input type="text" class="filter-input" id="city-filter" data-i18n-placeholder="products.cityPlaceholder" placeholder="Filter by City (e.g. Pune)" style="width:185px" />
+      <button class="btn btn-primary btn-sm" onclick="fetchProducts()"><i class="fas fa-filter"></i> <span data-i18n="common.apply">Apply</span></button>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="card-grid" id="products-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:50px">
+      <div style="display:inline-block;width:30px;height:30px;border:3px solid #C8E6C9;border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentCategory = 'all';
+let _cachedProducts = [];
+
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentCategory = pill.dataset.cat;
+    fetchProducts();
+  });
+});
+
+function renderProducts(products) {
+  const grid = document.getElementById('products-grid');
+  const T = (k) => window.AgriI18n ? AgriI18n.t(k) : k;
+  const TV = (type, v) => window.AgriI18n ? AgriI18n.translateValue(type, v) : v;
+
+  if (products.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:10px">🌾</div>
+        <h3>${T('products.emptyTitle')}</h3>
+        <p style="font-size:13px">${T('products.emptySub')}</p>
+      </div>`;
+    return;
+  }
+
+  const emojiMap = { crops: '🌾', fruits: '🍎', vegetables: '🥦', nuts: '🥜' };
+  grid.innerHTML = products.map(p => `
+    <div class="product-card">
+      <div class="card-img">
+        ${emojiMap[p.category] || '🌱'}
+        <span class="card-category-badge">${TV('category', p.category)}</span>
+        ${p.isOrganic ? `<span class="card-organic-badge">🌱 ${T('common.organic')}</span>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${(p.description || '').substring(0, 80)}...</div>
+        <div class="card-price">₹${p.price.toLocaleString('en-IN')} <span>/${TV('unit', p.unit)}</span></div>
+        <div class="card-meta">
+          <span><i class="fas fa-map-marker-alt"></i> ${TV('city', p.location?.city || '') || T('common.india')}</span>
+          <span><i class="fas fa-seedling"></i> ${p.farmer?.name || T('role.farmer')}</span>
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px;width:100%" onclick="openBuyModal('${p._id}', '${String(p.title).replace(/'/g, "\\'")}', ${p.price}, '${p.unit}')">
+          ${T('common.buyNow')}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function fetchProducts() {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px"><div style="display:inline-block;width:26px;height:26px;border:3px solid #C8E6C9;border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite"></div></div>`;
+
+  const city = document.getElementById('city-filter').value.trim();
+  let url = `${API_BASE}/products?limit=30`;
+  if (currentCategory !== 'all') url += `&category=${currentCategory}`;
+  if (city) url += `&city=${encodeURIComponent(city)}`;
+
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    _cachedProducts = json.data?.products || [];
+    renderProducts(_cachedProducts);
+  } catch (err) {
+    const msg = window.AgriI18n ? AgriI18n.t('common.failedToLoadProducts') : 'Failed to load marketplace produce.';
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:red">${msg}</div>`;
+  }
+}
+
+window.addEventListener('agri:langchange', () => {
+  renderProducts(_cachedProducts);
+});
+
+// Auto-check query params (e.g. ?category=crops)
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const cat = params.get('category');
+  if (cat) {
+    const pill = document.querySelector(`.cat-pill[data-cat="${cat}"]`);
+    if (pill) {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentCategory = cat;
+    }
+  }
+  fetchProducts();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="home.pageTitle">AgriConnect — Farmer, Worker &amp; Consumer Platform</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+.section { padding: 60px 32px; }
+.section-title { font-size: 32px; font-weight: 800; text-align: center; margin-bottom: 8px; color: var(--text); }
+.section-sub { text-align: center; color: var(--text-muted); margin-bottom: 40px; font-size: 15px; }
+.container { max-width: 1200px; margin: 0 auto; }
+
+/* Categories Grid */
+.categories-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.category-card {
+  background: white; border-radius: var(--radius); padding: 30px 20px;
+  text-align: center; cursor: pointer; border: 2px solid transparent;
+  transition: all var(--transition); box-shadow: var(--shadow-sm);
+}
+.category-card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.category-card .emoji { font-size: 48px; margin-bottom: 12px; display: block; }
+.category-card .name { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.category-card .count { font-size: 13px; color: var(--text-muted); }
+
+/* Features */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feature-card {
+  background: white; border-radius: var(--radius); padding: 30px 24px;
+  border-top: 4px solid var(--primary); box-shadow: var(--shadow-sm);
+  transition: all var(--transition);
+}
+.feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.feature-icon { font-size: 36px; margin-bottom: 14px; }
+.feature-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+.feature-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+/* Footer */
+footer { background: var(--primary-dark); color: rgba(255,255,255,0.85); padding: 50px 32px 24px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; max-width: 1200px; margin: 0 auto; }
+.footer-brand { font-size: 24px; font-weight: 800; color: white; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.footer-desc { font-size: 13px; line-height: 1.6; opacity: 0.8; }
+.footer-col h4 { font-size: 14px; font-weight: 700; color: white; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+.footer-col a { display: block; font-size: 13px; opacity: 0.8; margin-bottom: 8px; transition: opacity 0.2s; }
+.footer-col a:hover { opacity: 1; color: #FFD54F; }
+.footer-bottom { max-width: 1200px; margin: 30px auto 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.15); text-align: center; font-size: 13px; opacity: 0.7; }
+
+@media (max-width: 900px) {
+  .categories-grid, .features-grid, .footer-grid { grid-template-columns: 1fr; }
+  .section { padding: 40px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════ -->
+<nav class="navbar">
+  <a href="index.html" class="nav-brand">
+    <span class="brand-icon">🌾</span>
+    AgriConnect
+  </a>
+  <div class="nav-search" id="nav-search-container"></div>
+  <div class="nav-links">
+    <a href="products.html" class="nav-link">🌾 <span data-i18n="common.products">Products</span></a>
+    <a href="workers.html" class="nav-link">👨‍🌾 <span data-i18n="common.workers">Workers</span></a>
+    <a href="map.html" class="nav-link">🗺️ <span data-i18n="common.map">Map</span></a>
+    <a href="chat.html" class="nav-link">💬 <span data-i18n="common.chat">Chat</span></a>
+    <a href="#weather" class="nav-link">🌦️ <span data-i18n="common.weather">Weather</span></a>
+    <a href="login.html" class="btn btn-outline btn-sm" data-i18n="common.login">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm" data-i18n="common.registerFree">Register Free</a>
+  </div>
+</nav>
+
+<!-- ══ HERO SECTION ═════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag" data-i18n="home.heroTag">🇮🇳 India's Unified Agricultural Network</div>
+    <h1 data-i18n-html="home.heroTitleHtml">Connecting <span>Farmers</span>, Workers &amp; Consumers</h1>
+    <p data-i18n="home.heroDesc">Sell crops, fruits, vegetables, and nuts directly at fair prices. Hire verified workers for tomato cutting, wheat harvesting, and spraying. All in one platform with live weather advisories.</p>
+
+    <!-- Prominent AI Search Bar -->
+    <div class="hero-search" id="agri-search-container"></div>
+
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">500+</div><div class="label" data-i18n="home.statFarmers">Verified Farmers</div></div>
+      <div class="hero-stat"><div class="num">1,200+</div><div class="label" data-i18n="home.statProducts">Fresh Products</div></div>
+      <div class="hero-stat"><div class="num">350+</div><div class="label" data-i18n="home.statWorkers">Skilled Workers</div></div>
+      <div class="hero-stat"><div class="num">50+</div><div class="label" data-i18n="home.statDistricts">Agri Districts</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WEATHER & LOCATION ════════════════════════════════════ -->
+<section class="section" id="weather" style="background:#EBF5E9">
+  <div class="container">
+    <h2 class="section-title" data-i18n="home.weatherTitle">🌦️ Real-Time Farm Weather &amp; Advisory</h2>
+    <p class="section-sub" data-i18n="home.weatherSub">Live meteorological updates and precision agricultural advisories for your region</p>
+    <div id="weather-city-buttons" style="display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="selectHomeWeather('Chikkamagaluru', this)">📍 <span data-i18n="city.Chikkamagaluru">Chikkamagaluru</span></button>
+      <button class="btn btn-outline btn-sm" onclick="selectHomeWeather('Mysuru', this)">📍 <span data-i18n="city.Mysuru">Mysuru</span></button>
+      <button class="btn btn-outline btn-sm" onclick="selectHomeWeather('Hubballi', this)">📍 <span data-i18n="city.Hubballi">Hubballi</span></button>
+      <button class="btn btn-outline btn-sm" onclick="selectHomeWeather('Belagavi', this)">📍 <span data-i18n="city.Belagavi">Belagavi</span></button>
+      <button class="btn btn-outline btn-sm" onclick="selectHomeWeather('Mandya', this)">📍 <span data-i18n="city.Mandya">Mandya</span></button>
+    </div>
+    <div id="home-weather" style="max-width:800px;margin:0 auto"></div>
+  </div>
+</section>
+
+<!-- ══ LIVE GOOGLE MAP SECTION ═══════════════════════════════ -->
+<section class="section" id="farm-map-section" style="background:white">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2 class="section-title" style="text-align:left;margin-bottom:4px" data-i18n="home.mapTitle">🗺️ Live Agricultural Google Map</h2>
+        <p style="color:var(--text-muted);font-size:14px" data-i18n="home.mapSub">Locate nearby farmers with available crops, tomato cutting &amp; harvesting workers, consumers, and producers</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="window.homeAgriMap.locateUser()">
+          <i class="fas fa-crosshairs"></i> <span data-i18n="common.myLocation">My Location</span>
+        </button>
+        <a href="map.html" class="btn btn-outline btn-sm" data-i18n="common.fullScreenMap">Full Screen Map →</a>
+      </div>
+    </div>
+
+    <div class="map-section">
+      <div class="map-header">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="map-view-btn active" id="filter-all-btn" onclick="filterHomeMap('all', this)" data-i18n="common.allPins">🌐 All Pins</button>
+          <button class="map-view-btn" onclick="filterHomeMap('farmer', this)">🌾 <span data-i18n="common.farmers">Farmers</span></button>
+          <button class="map-view-btn" onclick="filterHomeMap('worker', this)">👨‍🌾 <span data-i18n="common.workers">Workers</span></button>
+          <button class="map-view-btn" onclick="filterHomeMap('consumer', this)">🛒 <span data-i18n="common.consumers">Consumers</span></button>
+          <button class="map-view-btn" onclick="filterHomeMap('producer', this)">🏭 <span data-i18n="common.producers">Producers</span></button>
+        </div>
+
+        <div class="map-toolbar">
+          <select class="city-select-dropdown" onchange="window.homeAgriMap.zoomToCity(this.value)">
+            <option value="Chikkamagaluru" data-city-zoom="Chikkamagaluru">📍 Zoom: Chikkamagaluru</option>
+            <option value="Shivamogga" data-city-zoom="Shivamogga">📍 Zoom: Shivamogga</option>
+            <option value="Mandya" data-city-zoom="Mandya">📍 Zoom: Mandya</option>
+            <option value="Mysuru" data-city-zoom="Mysuru">📍 Zoom: Mysuru</option>
+            <option value="Hubballi" data-city-zoom="Hubballi">📍 Zoom: Hubballi</option>
+            <option value="Belagavi" data-city-zoom="Belagavi">📍 Zoom: Belagavi</option>
+            <option value="Bengaluru" data-city-zoom="Bengaluru">📍 Zoom: Bengaluru</option>
+          </select>
+          <div style="display:flex;gap:4px">
+            <button class="map-view-btn active" onclick="setHomeMapLayer('roadmap', this)" data-i18n="common.mapLayer">Map</button>
+            <button class="map-view-btn" onclick="setHomeMapLayer('satellite', this)" data-i18n="common.satellite">🛰️ Satellite</button>
+            <button class="map-view-btn" onclick="setHomeMapLayer('terrain', this)" data-i18n="common.terrain">⛰️ Terrain</button>
+          </div>
+        </div>
+      </div>
+      <div id="home-google-map" class="map-container-box"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRODUCE CATEGORIES ═══════════════════════════════════ -->
+<section class="section" style="background:white">
+  <div class="container">
+    <h2 class="section-title" data-i18n="home.categoriesTitle">Browse Farm Produce</h2>
+    <p class="section-sub" data-i18n="home.categoriesSub">Direct farm procurement with zero middleman commissions</p>
+    <div class="categories-grid">
+      <div class="category-card" onclick="window.location.href='products.html?category=crops'">
+        <span class="emoji">🌾</span>
+        <div class="name" data-i18n="cat.crops">Crops &amp; Grains</div>
+        <div class="count" data-i18n="home.catCropsList">Sharbati Wheat, Basmati Rice, Maize, Bajra</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='products.html?category=fruits'">
+        <span class="emoji">🍎</span>
+        <div class="name" data-i18n="cat.fruits">Fresh Fruits</div>
+        <div class="count" data-i18n="home.catFruitsList">Alphonso Mangoes, Bananas, Grapes, Papaya</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='products.html?category=vegetables'">
+        <span class="emoji">🥦</span>
+        <div class="name" data-i18n="cat.vegetablesFull">Fresh Vegetables</div>
+        <div class="count" data-i18n="home.catVegList">Vine Tomatoes, Nashik Onions, Potatoes, Spinach</div>
+      </div>
+      <div class="category-card" onclick="window.location.href='products.html?category=nuts'">
+        <span class="emoji">🥜</span>
+        <div class="name" data-i18n="cat.nuts">Nuts &amp; Dry Fruits</div>
+        <div class="count" data-i18n="home.catNutsList">Raw Cashews, Groundnuts, Almonds, Walnuts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WORKER MARKETPLACE PREVIEW ════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:30px">
+      <div>
+        <h2 class="section-title" style="text-align:left;margin-bottom:4px" data-i18n="home.workersTitle">👨‍🌾 Agricultural Workers Available</h2>
+        <p style="color:var(--text-muted);font-size:14px" data-i18n="home.workersSub">Hire certified farm labor for cutting, harvesting, planting, and spraying</p>
+      </div>
+      <a href="workers.html" class="btn btn-outline btn-sm" data-i18n="common.viewAllWorkers">View All Workers →</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px" id="workers-preview">
+      <!-- Worker 1 -->
+      <div class="worker-card">
+        <div class="worker-avatar">S</div>
+        <div class="worker-info">
+          <div class="worker-name" data-i18n="home.worker1Name">Sunita Devi</div>
+          <div class="worker-service" data-i18n="home.worker1Role">Tomato Cutting Specialist</div>
+          <div class="worker-rate">₹450 / <span data-i18n="common.day">day</span></div>
+          <div class="worker-desc" data-i18n="home.worker1Desc">Expert in gentle tomato vine cutting, grading, and crate sorting without skin damage.</div>
+          <div class="worker-skills">
+            <span class="skill-tag" data-i18n="home.worker1Skill1">Tomato Cutting</span>
+            <span class="skill-tag" data-i18n="home.worker1Skill2">Quality Grading</span>
+            <span class="skill-tag" data-i18n="city.Nashik">Nashik</span>
+          </div>
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="openHireModal('wrk_001', 'Tomato Cutting, Harvesting & Sorting', 450)" data-i18n="common.hire">Hire</button>
+      </div>
+
+      <!-- Worker 2 -->
+      <div class="worker-card">
+        <div class="worker-avatar">G</div>
+        <div class="worker-info">
+          <div class="worker-name" data-i18n="home.worker2Name">Gurpreet Singh</div>
+          <div class="worker-service" data-i18n="home.worker2Role">Wheat Harvesting Operator</div>
+          <div class="worker-rate">₹800 / <span data-i18n="common.day">day</span></div>
+          <div class="worker-desc" data-i18n="home.worker2Desc">Skilled in combine harvester driving, sheaf binding, and threshing for wheat &amp; paddy.</div>
+          <div class="worker-skills">
+            <span class="skill-tag" data-i18n="home.worker2Skill1">Wheat Harvesting</span>
+            <span class="skill-tag" data-i18n="home.worker2Skill2">Combine Harvester</span>
+            <span class="skill-tag" data-i18n="city.Ludhiana">Ludhiana</span>
+          </div>
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="openHireModal('wrk_002', 'Wheat Harvesting & Combine Machine Operation', 800)" data-i18n="common.hire">Hire</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES SECTION ══════════════════════════════════════ -->
+<section class="section" style="background:white">
+  <div class="container">
+    <h2 class="section-title" data-i18n="home.featuresTitle">Why Choose AgriConnect?</h2>
+    <p class="section-sub" data-i18n="home.featuresSub">Engineered to eliminate farm-to-market friction with modern AI</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title" data-i18n="home.feat1Title">AI Natural Language Search</div>
+        <div class="feature-desc" data-i18n="home.feat1Desc">Search in natural language like "cheap tomatoes near Pune" or "wheat harvesting worker in Ludhiana" and get instant matching results.</div>
+      </div>
+      <div class="feature-card" style="border-top-color:var(--accent)">
+        <div class="feature-icon">🌦️</div>
+        <div class="feature-title" data-i18n="home.feat2Title">Precision Weather Advisories</div>
+        <div class="feature-desc" data-i18n="home.feat2Desc">Integrated local weather tracking with real-time agronomic guidance on irrigation, pesticide spraying, and harvesting timing.</div>
+      </div>
+      <div class="feature-card" style="border-top-color:#1565C0">
+        <div class="feature-icon">🛒</div>
+        <div class="feature-title" data-i18n="home.feat3Title">Direct Producer-Consumer Trade</div>
+        <div class="feature-desc" data-i18n="home.feat3Desc">Zero middlemen. Consumers and food processing companies buy directly from farmers with transparent pricing in Indian Rupees.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand"><span style="font-size:28px">🌾</span> AgriConnect</div>
+      <div class="footer-desc" data-i18n="home.footerDesc">India's dedicated digital marketplace bridging farmers, agricultural workers, and consumers with AI search, fair pricing, and live weather.</div>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="home.footerPlatform">Platform</h4>
+      <a href="products.html" data-i18n="home.footerBrowseProduce">Browse Produce</a>
+      <a href="workers.html" data-i18n="home.footerHireWorkers">Hire Farm Workers</a>
+      <a href="login.html" data-i18n="common.signIn">Sign In</a>
+      <a href="register.html" data-i18n="home.footerRegisterNew">Register New Account</a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="home.footerCategories">Categories</h4>
+      <a href="products.html?category=crops">🌾 <span data-i18n="cat.crops">Grains &amp; Crops</span></a>
+      <a href="products.html?category=fruits">🍎 <span data-i18n="cat.fruits">Fresh Fruits</span></a>
+      <a href="products.html?category=vegetables">🥦 <span data-i18n="cat.vegetablesFull">Fresh Vegetables</span></a>
+      <a href="products.html?category=nuts">🥜 <span data-i18n="cat.nuts">Nuts &amp; Dry Fruits</span></a>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="home.footerPortals">Portals</h4>
+      <a href="farmer-dashboard.html" data-i18n="home.footerFarmerPortal">Farmer Portal</a>
+      <a href="worker-dashboard.html" data-i18n="home.footerWorkerPortal">Worker Portal</a>
+      <a href="consumer-dashboard.html" data-i18n="home.footerConsumerPortal">Consumer Portal</a>
+      <a href="producer-dashboard.html" data-i18n="home.footerProducerPortal">Producer Portal</a>
+      <a href="admin-dashboard.html" data-i18n="home.footerAdminConsole">Admin Console</a>
+    </div>
+  </div>
+  <div class="footer-bottom" data-i18n="home.footerCopy">
+    © 2026 AgriConnect Platform. Dedicated to Empowering Indian Agriculture.
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script src="js/map.js"></script>
+<script>
+function updateHomeZoomOptions() {
+  if (!window.AgriI18n) return;
+  document.querySelectorAll('option[data-city-zoom]').forEach(opt => {
+    const city = opt.getAttribute('data-city-zoom');
+    opt.textContent = AgriI18n.t('map.zoomPrefix', { city: AgriI18n.translateValue('city', city) });
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  updateHomeZoomOptions();
+  loadWeatherWidget('home-weather', 'Chikkamagaluru');
+  window.homeAgriMap = new AgriMap('home-google-map', {
+    defaultCenter: [14.5204, 75.7224],
+    defaultZoom: 7,
+  });
+});
+window.addEventListener('agri:langchange', updateHomeZoomOptions);
+
+function selectHomeWeather(city, btn) {
+  document.querySelectorAll('#weather-city-buttons button').forEach(b => {
+    b.classList.remove('btn-primary');
+    b.classList.add('btn-outline');
+  });
+  if (btn) {
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary');
+  }
+  loadWeatherWidget('home-weather', city);
+}
+
+function setHomeMapLayer(type, btn) {
+  document.querySelectorAll('#farm-map-section .map-toolbar .map-view-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.homeAgriMap.switchLayer(type);
+}
+
+function filterHomeMap(role, btn) {
+  document.querySelectorAll('#farm-map-section .map-header button:not(.map-toolbar button)').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  window.homeAgriMap.renderMarkers(role);
+}
+</script>
+</body>
+</html>

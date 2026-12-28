@@ -1,0 +1,992 @@
+{
+  "users": [
+    {
+      "_id": "use_1798282602024_6a6t6",
+      "name": "ramu",
+      "password": "$2b$10$qIYPZByABaY1Az7IaduXBOC90vn48n9SIzI92ExhPFQmt620Rrqei",
+      "plainPassword": "ramu123",
+      "role": "worker",
+      "phone": "7894561230",
+      "address": {
+        "street": "",
+        "city": "mandya",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.8958,
+          12.5244
+        ],
+        "city": "mandya"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 800,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-26T10:56:42.024Z",
+      "updatedAt": "2026-12-26T10:56:42.024Z"
+    },
+    {
+      "_id": "use_1798107125665_201w3",
+      "name": "mithun",
+      "password": "$2a$10$zANrD8ux8MfcgZdZMKmG8OJOcElSIdp5380u83xotE.mPKYH8zBai",
+      "plainPassword": "mithun123",
+      "role": "worker",
+      "phone": "1234567890",
+      "address": {
+        "street": "",
+        "city": "kadur",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.0124,
+          13.5535
+        ],
+        "city": "kadur"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "harvesting"
+      ],
+      "dailyRate": 600,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-24T10:12:05.665Z",
+      "updatedAt": "2026-12-24T10:12:05.665Z"
+    },
+    {
+      "_id": "use_1797590780475_s525c",
+      "name": "naveen",
+      "password": "$2a$10$ulKGahmKe4obVXW.NCyg.ObCeW.QbdlzF.jCGrKHO3GBZuGb6kJkO",
+      "plainPassword": "naveen",
+      "role": "consumer",
+      "phone": "9632587410",
+      "address": {
+        "street": "",
+        "city": "mysure",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.6394,
+          12.2958
+        ],
+        "city": "mysure"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 0,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-18T10:46:20.475Z",
+      "updatedAt": "2026-12-18T10:46:20.475Z"
+    },
+    {
+      "_id": "use_1797589565050_iroay",
+      "name": "vinay",
+      "password": "$2a$10$VtwqZNQwdmYWYwuWQEvtKO2fyVL8rzQ30GLfLKYrtMLGfJQRNDkte",
+      "plainPassword": "vinay123",
+      "role": "consumer",
+      "phone": "8867573562",
+      "address": {
+        "street": "",
+        "city": "mandya",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.8958,
+          12.5244
+        ],
+        "city": "mandya"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 0,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-18T10:26:05.050Z",
+      "updatedAt": "2026-12-18T10:26:05.050Z"
+    },
+    {
+      "_id": "use_1797588270724_8q3ep",
+      "name": "manoj b j",
+      "password": "$2a$10$Z0NY2YEL0UqV3yzr0gO67.n5omcALeOyfdUwpUOdwfMmj40.tG7FS",
+      "plainPassword": "manij123",
+      "role": "worker",
+      "phone": "1478963258",
+      "address": {
+        "street": "",
+        "city": "hassan",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.1004,
+          13.0033
+        ],
+        "city": "hassan"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "spraying"
+      ],
+      "dailyRate": 500,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-18T10:04:30.724Z",
+      "updatedAt": "2026-12-18T10:04:30.724Z"
+    },
+    {
+      "_id": "use_1797587156977_64scf",
+      "name": "madan",
+      "password": "$2a$10$GsjD9F5ojHt2HR5f2HGWruciYcs1Lg8qJdTVIzWNMNhDvIVubpqRa",
+      "plainPassword": "madan123",
+      "role": "farmer",
+      "phone": "1236987456",
+      "address": {
+        "street": "",
+        "city": "shimoga",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          75.5681,
+          13.9299
+        ],
+        "city": "shimoga"
+      },
+      "farmSize": "3",
+      "cropsGrown": [
+        "cucumber"
+      ],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 0,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-12-18T09:45:56.977Z",
+      "updatedAt": "2026-12-18T09:45:56.977Z"
+    },
+    {
+      "_id": "use_1796120404272_2exm6",
+      "name": "manu ",
+      "password": "$2a$10$xGhZufikB9JgjexTsJ82tOfOeulNoFUC4DHGoNMWN7/xKYzjclcXa",
+      "plainPassword": "manu1234",
+      "role": "producer",
+      "phone": "1236547896",
+      "address": {
+        "street": "",
+        "city": "mandya",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          76.8958,
+          12.5244
+        ],
+        "city": "mandya"
+      },
+      "farmSize": "",
+      "cropsGrown": [],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 0,
+      "experience": "",
+      "companyName": "mj stal",
+      "isActive": true,
+      "createdAt": "2026-12-01T10:20:04.272Z",
+      "updatedAt": "2026-12-01T10:20:04.272Z"
+    },
+    {
+      "_id": "use_1795455710150_gaifa",
+      "name": "lingu",
+      "password": "$2a$10$8rbLsq/AtaLrAKt7RU9fZu5iz.07E3nWIKTLTAtB1nlePyhLE5bZG",
+      "plainPassword": "lingu1234",
+      "role": "farmer",
+      "phone": "9019945374",
+      "address": {
+        "street": "",
+        "city": "chikkamagaluru",
+        "state": "karnataka",
+        "pincode": ""
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          75.772,
+          13.3161
+        ],
+        "city": "chikkamagaluru"
+      },
+      "farmSize": "3",
+      "cropsGrown": [
+        "ragi"
+      ],
+      "skills": [
+        "cutting"
+      ],
+      "dailyRate": 0,
+      "experience": "",
+      "companyName": "",
+      "isActive": true,
+      "createdAt": "2026-11-23T17:41:50.150Z",
+      "updatedAt": "2026-11-23T17:41:50.150Z"
+    },
+    {
+      "_id": "usr_admin_001",
+      "name": "AgriConnect Admin",
+      "password": "$2a$12$K1rJ4VjN7m0yQjZ8K7jOse6Oq9iLq0.s6rLqvjN0pL2L5QeB.Wf7a",
+      "plainPassword": "admin123",
+      "role": "admin",
+      "phone": "9876500001",
+      "address": {
+        "street": "Agri Tech Park",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001"
+      },
+      "location": {
+        "type": "Point",
+        "coordinates": [
+          77.5946,
+          12.9716
+        ],
+        "city": "Bengaluru"
+      },
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "products": [
+    {
+      "_id": "pro_1798011748442_j5wfn",
+      "title": "ragi",
+      "category": "crops",
+      "price": 3000,
+      "unit": "quintal",
+      "quantity": 500,
+      "description": "high quilty",
+      "farmer": "use_1796120404272_2exm6",
+      "location": {
+        "city": "hassan",
+        "state": "karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.8,
+      "createdAt": "2026-12-23T07:42:28.442Z",
+      "updatedAt": "2026-12-23T07:42:28.442Z"
+    },
+    {
+      "_id": "pro_1797589476401_qwc1i",
+      "title": "Lingu",
+      "category": "crops",
+      "price": 2500,
+      "unit": "quintal",
+      "quantity": 100,
+      "description": "high quality",
+      "farmer": "use_1795455710150_gaifa",
+      "location": {
+        "city": "chikkamanglur",
+        "state": "karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.8,
+      "createdAt": "2026-12-18T10:24:36.402Z",
+      "updatedAt": "2026-12-18T10:24:36.402Z"
+    },
+    {
+      "_id": "prod_001",
+      "title": "Sharbati Golden Wheat",
+      "category": "crops",
+      "description": "Premium organic Sharbati golden wheat grains directly harvested from Pune farms. Ideal for soft, fluffy rotis and chapattis.",
+      "price": 2400,
+      "unit": "quintal",
+      "quantity": 150,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-01-22T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_002",
+      "title": "Traditional Basmati Rice (Long Grain)",
+      "category": "crops",
+      "description": "Aromatic 1121 steam Basmati rice aged for 12 months with exceptional elongation and rich fragrance.",
+      "price": 4800,
+      "unit": "quintal",
+      "quantity": 80,
+      "farmer": "usr_farmer_003",
+      "location": {
+        "city": "Ludhiana",
+        "state": "Punjab"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.8,
+      "createdAt": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_003",
+      "title": "Golden Sweet Corn / Yellow Maize",
+      "category": "crops",
+      "description": "High yield yellow maize suitable for cattle feed, poultry, and cornmeal production.",
+      "price": 1950,
+      "unit": "quintal",
+      "quantity": 200,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.7,
+      "createdAt": "2026-01-24T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_004",
+      "title": "Organic Pearl Millet (Desi Bajra)",
+      "category": "crops",
+      "description": "Nutrient-rich, fiber-packed Bajra harvested from drought-resilient soils in Nashik.",
+      "price": 2100,
+      "unit": "quintal",
+      "quantity": 90,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-01-25T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_005",
+      "title": "Organic Whole Green Moong Dal",
+      "category": "crops",
+      "description": "Farm-fresh unpolished organic green gram from Mandya fertile lands.",
+      "price": 7500,
+      "unit": "quintal",
+      "quantity": 40,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-01-26T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_006",
+      "title": "Export Quality Alphonso Mangoes (Hapus)",
+      "category": "fruits",
+      "description": "GI-tagged sweet, pulp-rich naturally ripened Alphonso mangoes without carbide chemicals.",
+      "price": 850,
+      "unit": "dozen",
+      "quantity": 300,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 5,
+      "createdAt": "2026-01-27T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_007",
+      "title": "Robusta Cavendish Bananas",
+      "category": "fruits",
+      "description": "Fresh, potassium-rich unblemished Cavendish bananas cut straight from tree clusters.",
+      "price": 35,
+      "unit": "kg",
+      "quantity": 1000,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.6,
+      "createdAt": "2026-01-28T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_008",
+      "title": "Thompson Seedless Green Grapes",
+      "category": "fruits",
+      "description": "Crisp, sweet, juicy seedless table grapes harvested from world-famous Nashik vineyards.",
+      "price": 75,
+      "unit": "kg",
+      "quantity": 500,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.8,
+      "createdAt": "2026-01-29T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_009",
+      "title": "Red Lady Sweet Papaya",
+      "category": "fruits",
+      "description": "Thick flesh, high sugar content red lady papaya grown with organic vermicompost.",
+      "price": 28,
+      "unit": "kg",
+      "quantity": 600,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.7,
+      "createdAt": "2026-01-30T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_010",
+      "title": "Bhagwa Ruby Red Pomegranate",
+      "category": "fruits",
+      "description": "Glossy red skin, soft seeds, sweet deep-red arils from Maharashtra orchards.",
+      "price": 140,
+      "unit": "kg",
+      "quantity": 400,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.9,
+      "createdAt": "2026-01-31T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_011",
+      "title": "Farm Fresh Hybrid Red Tomatoes",
+      "category": "vegetables",
+      "description": "Plump, firm, vine-ripened tomatoes harvested daily. Excellent for culinary dishes, sauces, and salads.",
+      "price": 30,
+      "unit": "kg",
+      "quantity": 800,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-02-01T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_012",
+      "title": "Famous Nashik Red Onions (Medium-Large)",
+      "category": "vegetables",
+      "description": "High pungency, long shelf life Nashik red onions ready for retail or bulk mandi procurement.",
+      "price": 25,
+      "unit": "kg",
+      "quantity": 1500,
+      "farmer": "usr_farmer_002",
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.8,
+      "createdAt": "2026-02-02T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_013",
+      "title": "Farm Fresh Jyoti Potatoes",
+      "category": "vegetables",
+      "description": "Freshly dug dirt-free potatoes with thin skin, low sugar, great for cooking and chips.",
+      "price": 22,
+      "unit": "kg",
+      "quantity": 1200,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.7,
+      "createdAt": "2026-02-03T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_014",
+      "title": "Fresh Hydroponic Spinach (Palak)",
+      "category": "vegetables",
+      "description": "Crisp green tender spinach leaves pesticide-free and packed in moisture-retaining bags.",
+      "price": 20,
+      "unit": "bunch",
+      "quantity": 250,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-02-04T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_015",
+      "title": "Snow White Fresh Cauliflower",
+      "category": "vegetables",
+      "description": "Tightly packed curd, fresh farm cauliflower heads cut on harvest morning.",
+      "price": 25,
+      "unit": "piece",
+      "quantity": 350,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.6,
+      "createdAt": "2026-02-05T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_016",
+      "title": "Raw Whole Cashew Nuts (W-240)",
+      "category": "nuts",
+      "description": "Handpicked whole cashew nuts from Karnataka coastal plantations. Raw, fresh, ready for roasting.",
+      "price": 750,
+      "unit": "kg",
+      "quantity": 120,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.9,
+      "createdAt": "2026-02-06T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_017",
+      "title": "Organic Groundnuts (Shell-on Peanuts)",
+      "category": "nuts",
+      "description": "Double-pod high oil content sun-dried groundnuts straight from Pune soil.",
+      "price": 95,
+      "unit": "kg",
+      "quantity": 400,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.8,
+      "createdAt": "2026-02-07T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_018",
+      "title": "Roasted Salted Crunchy Peanuts",
+      "category": "nuts",
+      "description": "Slow wood-fire roasted premium peanuts lightly salted for wholesome snacking.",
+      "price": 140,
+      "unit": "kg",
+      "quantity": 200,
+      "farmer": "usr_farmer_001",
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "isAvailable": true,
+      "isOrganic": false,
+      "rating": 4.7,
+      "createdAt": "2026-02-08T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_019",
+      "title": "Kashmiri Mamra Almonds (Giri)",
+      "category": "nuts",
+      "description": "100% natural oil-rich organic Mamra almonds. High vitamin E, no chemical polish.",
+      "price": 850,
+      "unit": "kg",
+      "quantity": 60,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 5,
+      "createdAt": "2026-02-09T00:00:00.000Z"
+    },
+    {
+      "_id": "prod_020",
+      "title": "Organic Shelled Walnuts (Akhrot Giri)",
+      "category": "nuts",
+      "description": "Brain-boosting omega-3 rich light butterfly walnut kernels with mild natural crunch.",
+      "price": 650,
+      "unit": "kg",
+      "quantity": 80,
+      "farmer": "usr_farmer_004",
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "isAvailable": true,
+      "isOrganic": true,
+      "rating": 4.8,
+      "createdAt": "2026-02-10T00:00:00.000Z"
+    }
+  ],
+  "workers": [
+    {
+      "_id": "wor_1798107195627_tqp1c",
+      "worker": "use_1798107125665_201w3",
+      "title": "tomoto cutting",
+      "serviceType": "cutting",
+      "description": "",
+      "dailyRate": 600,
+      "experience": "10",
+      "skills": [
+        "high"
+      ],
+      "location": {
+        "city": "kadur",
+        "state": "karnataka"
+      },
+      "availability": "Available Daily",
+      "isActive": true,
+      "rating": 4.9,
+      "completedJobs": 0,
+      "createdAt": "2026-12-24T10:13:15.627Z",
+      "updatedAt": "2026-12-24T10:13:15.627Z"
+    },
+    {
+      "_id": "wor_1797588557683_t91gj",
+      "worker": "use_1797588270724_8q3ep",
+      "title": "harvesting",
+      "serviceType": "harvesting",
+      "description": "i am doing good job",
+      "dailyRate": 600,
+      "experience": "5",
+      "skills": [
+        "good harvester"
+      ],
+      "location": {
+        "city": "hassan",
+        "state": "karnataka"
+      },
+      "availability": "Available Daily",
+      "isActive": true,
+      "rating": 4.9,
+      "completedJobs": 0,
+      "createdAt": "2026-12-18T10:09:17.683Z",
+      "updatedAt": "2026-12-18T10:09:17.683Z"
+    },
+    {
+      "_id": "wrk_001",
+      "worker": "usr_worker_001",
+      "title": "Tomato Cutting, Harvesting & Sorting",
+      "serviceType": "cutting",
+      "description": "Specialized in selective vine harvesting of tomatoes without skin damage, grading by ripeness (green/semi/red) and careful basket crating.",
+      "dailyRate": 450,
+      "experience": "7 Years",
+      "skills": [
+        "Tomato Cutting",
+        "Vegetable Harvesting",
+        "Quality Sorting",
+        "Crate Packing"
+      ],
+      "location": {
+        "city": "Nashik",
+        "state": "Maharashtra"
+      },
+      "availability": "Available Daily",
+      "rating": 4.9,
+      "completedJobs": 48,
+      "isActive": true,
+      "createdAt": "2026-01-22T00:00:00.000Z"
+    },
+    {
+      "_id": "wrk_002",
+      "worker": "usr_worker_002",
+      "title": "Wheat Harvesting & Combine Machine Operation",
+      "serviceType": "harvesting",
+      "description": "Expert operator for combine harvesters, tractor reapers, and manual sheaf binding for wheat and paddy crops across Punjab & Haryana.",
+      "dailyRate": 800,
+      "experience": "10 Years",
+      "skills": [
+        "Wheat Harvesting",
+        "Combine Harvester",
+        "Tractor Driving",
+        "Threshing"
+      ],
+      "location": {
+        "city": "Ludhiana",
+        "state": "Punjab"
+      },
+      "availability": "Booking for Harvest Season",
+      "rating": 5,
+      "completedJobs": 86,
+      "isActive": true,
+      "createdAt": "2026-01-23T00:00:00.000Z"
+    },
+    {
+      "_id": "wrk_003",
+      "worker": "usr_worker_003",
+      "title": "Tomato Plucking & Farm Packing",
+      "serviceType": "cutting",
+      "description": "Fast and gentle tomato cutting, trellis vine management, and field packing into 25kg crates for wholesale transport.",
+      "dailyRate": 420,
+      "experience": "5 Years",
+      "skills": [
+        "Tomato Cutting",
+        "Trellis Tying",
+        "Fast Picking"
+      ],
+      "location": {
+        "city": "Pune",
+        "state": "Maharashtra"
+      },
+      "availability": "Available Immediately",
+      "rating": 4.8,
+      "completedJobs": 32,
+      "isActive": true,
+      "createdAt": "2026-01-24T00:00:00.000Z"
+    },
+    {
+      "_id": "wrk_004",
+      "worker": "usr_worker_004",
+      "title": "Paddy & Wheat Harvesting & Threshing",
+      "serviceType": "harvesting",
+      "description": "Skilled in manual sickle harvesting, machine bundle threshing, and grain winnowing for rice, wheat and millet.",
+      "dailyRate": 500,
+      "experience": "8 Years",
+      "skills": [
+        "Wheat Harvesting",
+        "Paddy Cutting",
+        "Winnowing",
+        "Straw Baling"
+      ],
+      "location": {
+        "city": "Mandya",
+        "state": "Karnataka"
+      },
+      "availability": "Available on Notice",
+      "rating": 4.9,
+      "completedJobs": 55,
+      "isActive": true,
+      "createdAt": "2026-01-25T00:00:00.000Z"
+    },
+    {
+      "_id": "wrk_005",
+      "worker": "usr_worker_005",
+      "title": "Crop Spraying & Drip Irrigation Maintenance",
+      "serviceType": "spraying",
+      "description": "Certified in safe knapsack and battery sprayer operation for biological pest control, foliar nutrition, and drip line flushing.",
+      "dailyRate": 600,
+      "experience": "6 Years",
+      "skills": [
+        "Pesticide Spraying",
+        "Liquid Fertilizer",
+        "Drip Repair",
+        "Pruning"
+      ],
+      "location": {
+        "city": "Indore",
+        "state": "Madhya Pradesh"
+      },
+      "availability": "Available Daily",
+      "rating": 4.7,
+      "completedJobs": 40,
+      "isActive": true,
+      "createdAt": "2026-01-26T00:00:00.000Z"
+    }
+  ],
+  "orders": [
+    {
+      "_id": "ord_1798011871438_0dabb",
+      "product": "pro_1798011748442_j5wfn",
+      "productTitle": "ragi",
+      "buyer": "use_1797589565050_iroay",
+      "buyerName": "vinay",
+      "seller": "use_1796120404272_2exm6",
+      "sellerName": "manu ",
+      "quantity": 5,
+      "unit": "quintal",
+      "unitPrice": 3000,
+      "totalPrice": 15000,
+      "status": "confirmed",
+      "deliveryAddress": "k r pete",
+      "deliveryPartner": "",
+      "deliveryDate": "",
+      "trackingId": "",
+      "deliveryNotes": "",
+      "createdAt": "2026-12-23T07:44:31.439Z",
+      "updatedAt": "2026-12-23T07:47:57.294Z"
+    },
+    {
+      "_id": "ord_1798010876080_w0xvu",
+      "product": "pro_1797589476401_qwc1i",
+      "productTitle": "Lingu",
+      "buyer": "use_1796120404272_2exm6",
+      "buyerName": "manu ",
+      "seller": "use_1795455710150_gaifa",
+      "sellerName": "Farmer",
+      "quantity": 100,
+      "unit": "quintal",
+      "unitPrice": 2500,
+      "totalPrice": 250000,
+      "status": "cancelled",
+      "deliveryAddress": "kADUR\n",
+      "createdAt": "2026-12-23T07:27:56.080Z",
+      "updatedAt": "2026-12-24T10:08:27.927Z"
+    },
+    {
+      "_id": "ord_1797589716299_4glbf",
+      "product": "pro_1797589476401_qwc1i",
+      "productTitle": "Lingu",
+      "buyer": "use_1797589565050_iroay",
+      "buyerName": "vinay",
+      "seller": "use_1795455710150_gaifa",
+      "sellerName": "Farmer",
+      "quantity": 3,
+      "unit": "quintal",
+      "unitPrice": 2500,
+      "totalPrice": 7500,
+      "status": "delivered",
+      "deliveryAddress": "mandya",
+      "createdAt": "2026-12-18T10:28:36.299Z",
+      "updatedAt": "2026-12-24T10:08:35.675Z"
+    }
+  ],
+  "messages": [
+    {
+      "_id": "msg_1796120679526_hrpj2",
+      "from": "use_1796120404272_2exm6",
+      "to": "use_1795455710150_gaifa",
+      "text": "hi",
+      "read": true,
+      "createdAt": "2026-12-01T10:24:39.526Z"
+    },
+    {
+      "_id": "msg_1797589677949_z8flv",
+      "from": "use_1797589565050_iroay",
+      "to": "use_1795455710150_gaifa",
+      "text": "hi",
+      "read": true,
+      "createdAt": "2026-12-18T10:27:57.949Z"
+    },
+    {
+      "_id": "msg_1797753412125_ld57t",
+      "from": "usr_admin_001",
+      "to": "use_1795455710150_gaifa",
+      "text": "hello",
+      "read": true,
+      "createdAt": "2026-12-20T07:56:52.125Z"
+    },
+    {
+      "_id": "msg_1798107384012_i2iab",
+      "from": "use_1798107125665_201w3",
+      "to": "use_1795455710150_gaifa",
+      "text": "where is your farm",
+      "read": true,
+      "createdAt": "2026-12-24T10:16:24.012Z"
+    }
+  ],
+  "bookings": [
+    {
+      "_id": "boo_1798439691960_tywfa",
+      "worker": "use_1797588270724_8q3ep",
+      "workerName": "manoj b j",
+      "workerService": "wor_1797588557683_t91gj",
+      "serviceTitle": "harvesting",
+      "client": "use_1795455710150_gaifa",
+      "clientName": "lingu",
+      "clientRole": "farmer",
+      "clientPhone": "9019945374",
+      "dailyRate": 600,
+      "days": 2,
+      "estimatedWage": 1200,
+      "notes": "tomoto",
+      "location": "hassan",
+      "status": "pending",
+      "createdAt": "2026-12-28T06:34:51.960Z",
+      "updatedAt": "2026-12-28T06:34:51.960Z"
+    },
+    {
+      "_id": "boo_1798107761451_uf23s",
+      "worker": "use_1798107125665_201w3",
+      "workerName": "mithun",
+      "workerService": "wor_1798107195627_tqp1c",
+      "serviceTitle": "tomoto cutting",
+      "client": "use_1795455710150_gaifa",
+      "clientName": "lingu",
+      "clientRole": "farmer",
+      "clientPhone": "9019945374",
+      "dailyRate": 600,
+      "days": 5,
+      "estimatedWage": 3000,
+      "notes": "chikkamanglur",
+      "location": "kadur",
+      "status": "confirmed",
+      "createdAt": "2026-12-24T10:22:41.451Z",
+      "updatedAt": "2026-12-24T10:23:12.242Z"
+    }
+  ]
+}

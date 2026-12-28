@@ -1,0 +1,709 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="farmer.pageTitle">Farmer Dashboard — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.section-card { background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm); }
+.section-card-title { font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.farmer-filters-bar { display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border); }
+.farmer-cat-pills { display:flex;gap:8px;flex-wrap:wrap; }
+.farmer-cat-pill {
+  padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;
+  cursor:pointer;border:1px solid var(--border);background:#F9FBF9;
+  transition:all 0.2s;color:var(--text-muted);
+}
+.farmer-cat-pill:hover, .farmer-cat-pill.active { background:var(--accent);color:white;border-color:var(--accent); }
+.farmer-filter-input {
+  padding:7px 14px;border:1px solid var(--border);border-radius:20px;
+  font-family:inherit;font-size:13px;outline:none;background:#FFF;width:170px;
+}
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar">
+  <div class="sidebar-brand">🌾 AgriConnect</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-label" data-i18n="farmer.portalLabel">Farmer Portal</div>
+    <a href="#" class="sidebar-link active" data-section="dashboard"><i class="fas fa-th-large"></i> <span data-i18n="farmer.navDashboard">Dashboard</span></a>
+    <a href="#" class="sidebar-link" data-section="products"><i class="fas fa-seedling"></i> <span data-i18n="farmer.navProducts">My Listings</span></a>
+    <a href="#" class="sidebar-link" data-section="add-product"><i class="fas fa-plus-circle"></i> <span data-i18n="farmer.navAddProduct">+ Add Product</span></a>
+    <a href="#" class="sidebar-link" data-section="orders"><i class="fas fa-shopping-bag"></i> <span data-i18n="farmer.navOrders">Incoming Orders</span></a>
+    <a href="#" class="sidebar-link" data-section="hire-workers"><i class="fas fa-user-plus"></i> <span data-i18n="consumer.navHire">Hire Farm Workers</span></a>
+    <div class="sidebar-label" data-i18n="farmer.insightsLabel">Farm Insights</div>
+    <a href="#" class="sidebar-link" data-section="weather"><i class="fas fa-cloud-sun"></i> <span data-i18n="farmer.navWeather">Weather Advisory</span></a>
+    <a href="map.html" class="sidebar-link"><i class="fas fa-map-marked-alt"></i> <span data-i18n="farmer.navMap">Live Google Map</span></a>
+    <a href="#" class="sidebar-link" data-section="profile"><i class="fas fa-user"></i> <span data-i18n="farmer.navProfile">My Farm Profile</span></a>
+    <div class="sidebar-label" data-i18n="farmer.commLabel">Communication</div>
+    <a href="#" class="sidebar-link" data-section="notifications"><i class="fas fa-bell"></i> <span data-i18n="producer.navNotifications">Notifications</span> <span id="notif-sidebar-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="chat.html" class="sidebar-link"><i class="fas fa-comment-dots"></i> 💬 AgriChat <span id="chat-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <div class="sidebar-label" data-i18n="farmer.navLabel">Navigation</div>
+    <a href="index.html" class="sidebar-link"><i class="fas fa-home"></i> <span data-i18n="common.viewMarketplace">View Marketplace</span></a>
+    <a href="#" class="sidebar-link" id="farmer-logout"><i class="fas fa-sign-out-alt"></i> <span data-i18n="common.signOut">Sign Out</span></a>
+  </nav>
+</aside>
+
+<main class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="dashboard-title" id="page-title" data-i18n="farmer.titleDashboard">🌾 Farmer Dashboard</div>
+    <div class="topbar-search" id="nav-search-container"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <button type="button" class="notif-bell-btn" id="notif-bell-btn" onclick="openFarmerSection('notifications')" data-i18n-title="producer.navNotifications" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge-dot" id="notif-top-badge">0</span>
+      </button>
+      <span style="font-size:14px;color:var(--text-muted);white-space:nowrap"><span data-i18n="common.welcome">Welcome</span>, <strong id="user-name">Farmer</strong></span>
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0" id="user-avatar">F</div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- DASHBOARD -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon green">🌾</div><div class="stat-info"><div class="num" id="stat-products">0</div><div class="label" data-i18n="farmer.statProducts">Total Products</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">📦</div><div class="stat-info"><div class="num" id="stat-active">0</div><div class="label" data-i18n="farmer.statActive">Active Listings</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">📋</div><div class="stat-info"><div class="num" id="stat-orders">0</div><div class="label" data-i18n="farmer.statOrders">Sales Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">💰</div><div class="stat-info"><div class="num" id="stat-revenue">₹0</div><div class="label" data-i18n="farmer.statRevenue">Revenue Earned</div></div></div>
+      </div>
+
+      <!-- Farm Weather Widget -->
+      <div id="farmer-weather-box"></div>
+
+      <!-- Recent Listings -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="farmer.myListingsTitle">🌱 My Farm Listings</span>
+          <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="showSection('add-product')" data-i18n="farmer.addCropBtn">+ Add New Crop</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thProduct">Product</th><th data-i18n="farmer.thCategory">Category</th><th data-i18n="farmer.thPrice">Price</th><th data-i18n="farmer.thAvailQty">Available Qty</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="farmer-products-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="farmer.loadingListings">Loading listings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hire Agricultural Workers Card -->
+      <div class="section-card" style="text-align:center;padding:30px">
+        <div style="font-size:44px;margin-bottom:10px">👨‍🌾</div>
+        <h3 style="font-size:18px;font-weight:700" data-i18n="consumer.ctaLaborTitle">Need Farm Labor?</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px" data-i18n="consumer.ctaLaborDesc">Hire skilled workers for tomato cutting, harvesting, spraying, and packing at fair daily rates.</p>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openFarmerSection('hire-workers')" data-i18n="consumer.ctaLaborBtn">Hire Agricultural Workers →</button>
+      </div>
+    </div>
+
+    <!-- MY PRODUCTS -->
+    <div id="section-products" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="farmer.manageAllTitle">🌾 Manage All Produce Listings</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="farmer.thCategory">Category</th><th data-i18n="farmer.thPriceUnit">Price / Unit</th><th data-i18n="farmer.thStock">Stock</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="all-farmer-products-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="farmer.loadingListings">Loading listings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD PRODUCT FORM -->
+    <div id="section-add-product" style="display:none">
+      <div class="section-card" style="max-width:640px">
+        <div class="section-card-title" data-i18n="farmer.listProduceTitle">➕ List Produce for Sale</div>
+        <form id="farmer-add-form">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodName">Produce Name *</label>
+              <input class="form-input" id="new-prod-title" data-i18n-placeholder="farmer.prodNamePh" placeholder="e.g. Sharbati Wheat" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodCat">Category *</label>
+              <select class="form-input" id="new-prod-cat" required>
+                <option value="crops">🌾 Crops &amp; Grains</option>
+                <option value="fruits">🍎 Fresh Fruits</option>
+                <option value="vegetables">🥦 Fresh Vegetables</option>
+                <option value="nuts">🥜 Nuts &amp; Seeds</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodPrice">Price (₹) *</label>
+              <input type="number" class="form-input" id="new-prod-price" placeholder="2400" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodUnit">Unit *</label>
+              <select class="form-input" id="new-prod-unit" required>
+                <option value="quintal">Per Quintal (100 kg)</option>
+                <option value="kg">Per kg</option>
+                <option value="dozen">Per Dozen</option>
+                <option value="piece">Per Piece</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodQty">Available Quantity *</label>
+              <input type="number" class="form-input" id="new-prod-qty" placeholder="100" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodCity">Farm Location (City)</label>
+              <input class="form-input" id="new-prod-city" data-i18n-placeholder="farmer.prodCityPh" placeholder="e.g. Pune, Nashik" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="farmer.prodDesc">Description &amp; Harvest Quality</label>
+            <textarea class="form-input" id="new-prod-desc" rows="3" data-i18n-placeholder="farmer.prodDescPh" placeholder="Describe variety, pesticide status, harvesting date..."></textarea>
+          </div>
+          <div style="margin-bottom:18px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="new-prod-organic" style="accent-color:var(--primary);width:16px;height:16px" />
+              <span data-i18n="farmer.prodOrganic">Certified Organic / Chemical Free</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%" data-i18n="farmer.publishBtn">🌾 Publish Produce Listing</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SALES ORDERS -->
+    <div id="section-orders" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="farmer.ordersCardTitle">📦 Customer Sales Orders</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thOrderId">Order ID</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="farmer.thBuyer">Buyer</th><th data-i18n="farmer.thQuantity">Quantity</th><th data-i18n="farmer.thTotalAmount">Total Amount</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thUpdateStatus">Update Status</th></tr></thead>
+            <tbody id="farmer-orders-body">
+              <tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="farmer.loadingOrders">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEATHER ADVISORY -->
+    <div id="section-weather" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="farmer.weatherCardTitle">🌦️ Precision Farm Weather Advisory</div>
+        <div id="full-farmer-weather"></div>
+      </div>
+    </div>
+
+    <!-- HIRE AGRICULTURAL WORKERS -->
+    <div id="section-hire-workers" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="workers.title">👨‍🌾 Agricultural Worker Marketplace</span>
+          <a href="workers.html" class="btn btn-outline btn-sm" style="margin-left:auto" data-i18n="common.viewAllWorkers">View All Workers →</a>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin:-10px 0 16px" data-i18n="workers.subtitle">Hire verified farm laborers for tomato cutting, wheat harvesting, planting, and spraying</p>
+        <div class="farmer-filters-bar">
+          <div class="farmer-cat-pills" id="farmer-worker-pills">
+            <div class="farmer-cat-pill active" data-type="all" data-i18n="srv.all">All Services</div>
+            <div class="farmer-cat-pill" data-type="cutting">🍅 <span data-i18n="srv.cutting">Tomato Cutting &amp; Sorting</span></div>
+            <div class="farmer-cat-pill" data-type="harvesting">🌾 <span data-i18n="srv.harvesting">Wheat &amp; Grain Harvesting</span></div>
+            <div class="farmer-cat-pill" data-type="spraying">🚿 <span data-i18n="srv.spraying">Crop Spraying</span></div>
+            <div class="farmer-cat-pill" data-type="planting">🌱 <span data-i18n="srv.planting">Sowing &amp; Planting</span></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" class="farmer-filter-input" id="farmer-worker-city" data-i18n-placeholder="workers.cityPlaceholder" placeholder="City (e.g. Nashik)" />
+            <button type="button" class="btn btn-accent btn-sm" onclick="loadFarmerWorkers()"><i class="fas fa-filter"></i> <span data-i18n="common.apply">Apply</span></button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px" id="farmer-workers-list"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="section-notifications" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.notifTitle">🔔 Orders &amp; Message Notifications</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="loadFarmerNotifications()"><i class="fas fa-sync-alt"></i> <span data-i18n="producer.notifRefresh">Refresh</span></button>
+        </div>
+        <div id="farmer-notifications-list"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="section-profile" style="display:none">
+      <div class="section-card" style="max-width:520px">
+        <div class="section-card-title" data-i18n="farmer.profileCardTitle">👤 Farm Profile Details</div>
+        <form id="farmer-profile-form">
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profName">Full Name</label><input class="form-input" id="fp-name" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profPhone">Phone</label><input class="form-input" id="fp-phone" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profCity">District / City</label><input class="form-input" id="fp-city" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profState">State</label><input class="form-input" id="fp-state" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profFarmSize">Farm Land Size</label><input class="form-input" id="fp-farmsize" /></div>
+          <button type="submit" class="btn btn-primary" data-i18n="common.saveChanges">Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+Auth.requireAuth(['farmer']);
+
+const _fT = (k, v) => window.AgriI18n ? AgriI18n.t(k, v) : k;
+const _fTV = (t, v) => window.AgriI18n ? AgriI18n.translateValue(t, v) : v;
+let _currentSection = 'dashboard';
+let _cachedFarmerProducts = [];
+let _cachedFarmerOrders = [];
+let _cachedFarmerUnread = [];
+let _cachedFarmerWorkers = [];
+let _farmerWorkerServiceType = 'all';
+
+function escFarmerHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function openFarmerSection(name) {
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.toggle('active', l.dataset.section === name));
+  showSection(name);
+}
+
+function updateFarmerSelects() {
+  if (!window.AgriI18n) return;
+  const catSel = document.getElementById('new-prod-cat');
+  if (catSel) {
+    const map = { crops: `🌾 ${_fT('cat.crops')}`, fruits: `🍎 ${_fT('cat.fruits')}`, vegetables: `🥦 ${_fT('cat.vegetablesFull')}`, nuts: `🥜 ${_fT('cat.nutsSeeds')}` };
+    Array.from(catSel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+  }
+  const unitSel = document.getElementById('new-prod-unit');
+  if (unitSel) {
+    const map = { quintal: _fT('unit.quintalOpt'), kg: _fT('unit.kgOpt'), dozen: _fT('unit.dozenOpt'), piece: _fT('unit.pieceOpt') };
+    Array.from(unitSel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+  }
+}
+
+document.getElementById('user-name').textContent = Auth.name() || _fT('role.farmer');
+document.getElementById('user-avatar').textContent = (Auth.name() || 'F')[0].toUpperCase();
+
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    showSection(link.dataset.section);
+  });
+});
+
+function updateFarmerPageTitle(name) {
+  const titles = { dashboard: _fT('farmer.titleDashboard'), products: _fT('farmer.titleProducts'), 'add-product': _fT('farmer.titleAdd'), orders: _fT('farmer.titleOrders'), 'hire-workers': _fT('consumer.navHire'), weather: _fT('farmer.titleWeather'), notifications: _fT('farmer.titleNotifications'), profile: _fT('farmer.titleProfile') };
+  document.getElementById('page-title').textContent = titles[name] || _fT('farmer.titleDashboard');
+}
+
+function showSection(name) {
+  _currentSection = name;
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('section-' + name);
+  if (target) target.style.display = 'block';
+
+  updateFarmerPageTitle(name);
+
+  if (name === 'dashboard' || name === 'products') loadFarmerProducts();
+  if (name === 'orders' || name === 'notifications') loadFarmerOrders();
+  if (name === 'hire-workers') loadFarmerWorkers();
+  if (name === 'notifications') loadFarmerUnreadMessages();
+  if (name === 'weather' || name === 'dashboard') loadWeatherWidget('farmer-weather-box', localStorage.getItem('agri_city') || 'Chikkamagaluru');
+  if (name === 'weather') loadWeatherWidget('full-farmer-weather', localStorage.getItem('agri_city') || 'Chikkamagaluru');
+  if (name === 'profile') loadFarmerProfile();
+}
+
+document.querySelectorAll('#farmer-worker-pills .farmer-cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#farmer-worker-pills .farmer-cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    _farmerWorkerServiceType = pill.dataset.type;
+    loadFarmerWorkers();
+  });
+});
+
+function renderFarmerWorkers(workers) {
+  const container = document.getElementById('farmer-workers-list');
+  if (!container) return;
+
+  if (!workers.length) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:50px;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:10px">👨‍🌾</div>
+        <h3>${_fT('workers.emptyTitle')}</h3>
+        <p style="font-size:13px">${_fT('workers.emptySub')}</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = workers.map(w => {
+    const workerUserId = w.worker?._id || '';
+    const workerName = w.worker?.name || _fT('workers.verifiedLaborer');
+    return `
+      <div class="worker-card">
+        <div class="worker-avatar">${escFarmerHtml((w.worker?.name || w.title || 'W')[0].toUpperCase())}</div>
+        <div class="worker-info">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="worker-name">${escFarmerHtml(w.title)}</div>
+            <span class="badge badge-amber">${escFarmerHtml(_fTV('serviceType', w.serviceType))}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);margin:3px 0">
+            ${_fT('workers.workerLabel')} <strong>${escFarmerHtml(workerName)}</strong> • ${_fT('workers.expLabel')} <strong>${escFarmerHtml(w.experience || '5+ Years')}</strong>
+          </div>
+          <div class="worker-rate">₹${Number(w.dailyRate) || 0} / ${_fT('common.day')}</div>
+          <div class="worker-desc">${escFarmerHtml(w.description || '')}</div>
+          <div class="worker-skills">
+            ${(w.skills || []).map(s => `<span class="skill-tag">${escFarmerHtml(s)}</span>`).join('')}
+          </div>
+        </div>
+        <div style="text-align:right;min-width:150px;display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <div style="font-size:13px;color:var(--text-muted)">
+            <i class="fas fa-map-marker-alt" style="color:var(--accent)"></i> ${escFarmerHtml(_fTV('city', w.location?.city || '') || _fT('common.india'))}
+          </div>
+          <div style="font-size:12px;color:var(--primary);font-weight:700">
+            <i class="fas fa-check-circle"></i> ${escFarmerHtml(w.availability || _fT('status.available'))}
+          </div>
+          <button type="button" class="btn btn-accent btn-sm" data-farmer-hire="${escFarmerHtml(w._id)}" data-title="${escFarmerHtml(w.title)}" data-rate="${Number(w.dailyRate) || 0}">
+            ${_fT('common.hireWorker')}
+          </button>
+          ${workerUserId ? `<a href="chat.html?chatWith=${encodeURIComponent(workerUserId)}" class="btn btn-outline btn-sm">💬 ${_fT('producer.msgBuyerBtn')}</a>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('[data-farmer-hire]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openHireModal(btn.dataset.farmerHire, btn.dataset.title, Number(btn.dataset.rate) || 0);
+    });
+  });
+}
+
+async function loadFarmerWorkers() {
+  const container = document.getElementById('farmer-workers-list');
+  if (!container) return;
+  container.innerHTML = `<div style="text-align:center;padding:40px"><div style="display:inline-block;width:26px;height:26px;border:3px solid #FFCC80;border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite"></div></div>`;
+
+  const city = (document.getElementById('farmer-worker-city')?.value || '').trim();
+  let url = `${API_BASE}/workers?limit=30`;
+  if (_farmerWorkerServiceType !== 'all') url += `&serviceType=${encodeURIComponent(_farmerWorkerServiceType)}`;
+  if (city) url += `&city=${encodeURIComponent(city)}`;
+
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    _cachedFarmerWorkers = json.data?.workers || [];
+    renderFarmerWorkers(_cachedFarmerWorkers);
+  } catch {
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:red">${_fT('common.failedToLoadWorkers')}</div>`;
+  }
+}
+
+function renderFarmerProducts(products) {
+  const rows = products.map(p => `
+      <tr>
+        <td><strong>${p.title}</strong></td>
+        <td><span class="badge badge-green">${_fTV('category', p.category)}</span></td>
+        <td>₹${p.price.toLocaleString('en-IN')} / ${_fTV('unit', p.unit)}</td>
+        <td>${p.quantity}</td>
+        <td><span class="badge ${p.isAvailable ? 'badge-green' : 'badge-red'}">${p.isAvailable ? _fT('status.active') : _fT('status.soldOut')}</span></td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduce('${p._id}')">🗑 ${_fT('common.delete')}</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)">${_fT('farmer.noListings')}</td></tr>`;
+
+  document.getElementById('farmer-products-body').innerHTML = rows;
+  if (document.getElementById('all-farmer-products-body')) {
+    document.getElementById('all-farmer-products-body').innerHTML = rows;
+  }
+
+  document.getElementById('stat-products').textContent = products.length;
+  document.getElementById('stat-active').textContent = products.filter(p => p.isAvailable).length;
+}
+
+async function loadFarmerProducts() {
+  try {
+    const res = await fetch(`${API_BASE}/products/my-products`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedFarmerProducts = json.data || [];
+    renderFarmerProducts(_cachedFarmerProducts);
+  } catch (err) {
+    agriToast(_fT('farmer.failedLoadListings'), 'error');
+  }
+}
+
+async function deleteProduce(id) {
+  if (!confirm(_fT('farmer.confirmDelete'))) return;
+  try {
+    const res = await fetch(`${API_BASE}/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_fT('farmer.deleted'), 'success');
+      loadFarmerProducts();
+    }
+  } catch {
+    agriToast(_fT('farmer.deleteFailed'), 'error');
+  }
+}
+
+function renderFarmerOrders(orders) {
+  document.getElementById('stat-orders').textContent = orders.length;
+  const totalRev = orders.reduce((sum, o) => sum + (o.totalPrice || 0), 0);
+  document.getElementById('stat-revenue').textContent = `₹${totalRev.toLocaleString('en-IN')}`;
+
+  const rows = orders.map(o => `
+      <tr>
+        <td><code>#${o._id.slice(-6)}</code></td>
+        <td><strong>${o.productTitle || o.product?.title || _fT('farmer.thProduce')}</strong></td>
+        <td>${o.buyerName || o.buyer?.name || _fT('role.consumer')}</td>
+        <td>${o.quantity} ${_fTV('unit', o.unit || 'units')}</td>
+        <td><strong>₹${(o.totalPrice || 0).toLocaleString('en-IN')}</strong></td>
+        <td><span class="badge badge-${o.status === 'delivered' ? 'green' : o.status === 'pending' ? 'amber' : (o.status === 'rejected' || o.status === 'cancelled') ? 'red' : 'blue'}">${_fTV('status', o.status)}</span></td>
+        <td>
+          <select class="form-input" style="padding:4px 8px;font-size:12px;width:145px" onchange="updateOrderStatus('${o._id}', this.value)">
+            <option value="pending" ${o.status==='pending'?'selected':''}>${_fT('status.pending')}</option>
+            <option value="confirmed" ${o.status==='confirmed'?'selected':''}>${_fT('status.confirmed')}</option>
+            <option value="out_for_delivery" ${o.status==='out_for_delivery'?'selected':''}>${_fT('status.out_for_delivery')}</option>
+            <option value="delivered" ${o.status==='delivered'?'selected':''}>${_fT('status.delivered')}</option>
+            <option value="rejected" ${o.status==='rejected'?'selected':''}>${_fT('status.rejected')}</option>
+            <option value="cancelled" ${o.status==='cancelled'?'selected':''}>${_fT('status.cancelled')}</option>
+          </select>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)">${_fT('farmer.noOrders')}</td></tr>`;
+
+  document.getElementById('farmer-orders-body').innerHTML = rows;
+}
+
+async function loadFarmerOrders() {
+  try {
+    const res = await fetch(`${API_BASE}/orders/my-sales`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedFarmerOrders = json.data || [];
+    renderFarmerOrders(_cachedFarmerOrders);
+    renderFarmerNotifications();
+  } catch {
+    agriToast(_fT('common.failedToLoadOrders'), 'error');
+  }
+}
+
+async function loadFarmerUnreadMessages() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      _cachedFarmerUnread = (json.data?.conversations || []).filter(c => (c.unread || 0) > 0);
+      renderFarmerNotifications();
+    }
+  } catch {}
+}
+
+function loadFarmerNotifications() {
+  loadFarmerOrders();
+  loadFarmerUnreadMessages();
+}
+
+function renderFarmerNotifications() {
+  const pendingOrders = _cachedFarmerOrders.filter(o => o.status === 'pending');
+  const activeOrders = _cachedFarmerOrders.filter(o => o.status === 'confirmed');
+  const unreadCount = _cachedFarmerUnread.reduce((sum, c) => sum + (c.unread || 0), 0);
+  const total = pendingOrders.length + activeOrders.length + unreadCount;
+
+  ['notif-sidebar-badge', 'notif-top-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = total;
+    el.style.display = total > 0 ? 'inline-block' : 'none';
+  });
+
+  const container = document.getElementById('farmer-notifications-list');
+  if (!container) return;
+
+  const items = [];
+  pendingOrders.forEach(o => {
+    const msg = _fT('producer.notifNewOrder', {
+      buyer: o.buyerName || o.buyer?.name || _fT('role.consumer'),
+      product: o.productTitle || o.product?.title || _fT('farmer.thProduce'),
+      qty: o.quantity,
+      unit: _fTV('unit', o.unit || 'units'),
+    });
+    items.push(`
+      <div class="notif-item order">
+        <div class="notif-icon">🛍️</div>
+        <div class="notif-body">
+          <div>${escFarmerHtml(msg)}</div>
+          <div class="notif-time">#${escFarmerHtml(String(o._id || '').slice(-6))} • ₹${(Number(o.totalPrice) || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openFarmerSection('orders')">${_fT('producer.notifViewOrders')}</button>
+      </div>
+    `);
+  });
+
+  activeOrders.forEach(o => {
+    const msg = _fT('producer.notifPendingDelivery', {
+      buyer: o.buyerName || o.buyer?.name || _fT('role.consumer'),
+      product: o.productTitle || o.product?.title || _fT('farmer.thProduce'),
+    });
+    items.push(`
+      <div class="notif-item delivery">
+        <div class="notif-icon">🚚</div>
+        <div class="notif-body">
+          <div>${escFarmerHtml(msg)}</div>
+          <div class="notif-time">#${escFarmerHtml(String(o._id || '').slice(-6))}</div>
+        </div>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openFarmerSection('orders')">${_fT('producer.notifViewOrders')}</button>
+      </div>
+    `);
+  });
+
+  _cachedFarmerUnread.forEach(c => {
+    const msg = _fT('producer.notifUnreadMsg', { name: c.name || 'User', count: c.unread });
+    items.push(`
+      <div class="notif-item message">
+        <div class="notif-icon">💬</div>
+        <div class="notif-body">
+          <div>${escFarmerHtml(msg)}</div>
+          <div class="notif-time">${escFarmerHtml(c.lastMessage || '')}</div>
+        </div>
+        <a href="chat.html?chatWith=${encodeURIComponent(c.userId)}" class="btn btn-outline btn-sm">${_fT('producer.notifReplyChat')}</a>
+      </div>
+    `);
+  });
+
+  container.innerHTML = items.length > 0
+    ? items.join('')
+    : `<div style="text-align:center;padding:32px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:8px">🔔</div>${_fT('farmer.notifEmpty')}</div>`;
+}
+
+async function updateOrderStatus(orderId, status) {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_fT('farmer.orderUpdated', { status: _fTV('status', status) }), 'success');
+      loadFarmerOrders();
+    }
+  } catch {
+    agriToast(_fT('farmer.orderUpdateFailed'), 'error');
+  }
+}
+
+async function loadFarmerProfile() {
+  try {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.data) {
+      document.getElementById('fp-name').value = json.data.name || '';
+      document.getElementById('fp-phone').value = json.data.phone || '';
+      document.getElementById('fp-city').value = json.data.address?.city || '';
+      document.getElementById('fp-state').value = json.data.address?.state || '';
+      document.getElementById('fp-farmsize').value = json.data.farmSize || '';
+    }
+  } catch {}
+}
+
+document.getElementById('farmer-add-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById('new-prod-title').value,
+    category: document.getElementById('new-prod-cat').value,
+    price: document.getElementById('new-prod-price').value,
+    unit: document.getElementById('new-prod-unit').value,
+    quantity: document.getElementById('new-prod-qty').value,
+    city: document.getElementById('new-prod-city').value,
+    description: document.getElementById('new-prod-desc').value,
+    isOrganic: document.getElementById('new-prod-organic').checked,
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/products`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_fT('farmer.listSuccess'), 'success');
+      e.target.reset();
+      showSection('products');
+    } else {
+      agriToast(json.message || _fT('farmer.listFailed'), 'error');
+    }
+  } catch {
+    agriToast(_fT('farmer.listError'), 'error');
+  }
+});
+
+document.getElementById('farmer-profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({
+        name: document.getElementById('fp-name').value,
+        phone: document.getElementById('fp-phone').value,
+        city: document.getElementById('fp-city').value,
+        state: document.getElementById('fp-state').value,
+        farmSize: document.getElementById('fp-farmsize').value,
+      }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_fT('common.profileUpdated'), 'success');
+      localStorage.setItem('agri_name', document.getElementById('fp-name').value);
+      document.getElementById('user-name').textContent = document.getElementById('fp-name').value;
+    }
+  } catch {
+    agriToast(_fT('common.profileUpdateFailed'), 'error');
+  }
+});
+
+document.getElementById('farmer-logout').addEventListener('click', () => {
+  Auth.clear();
+  window.location.href = 'login.html';
+});
+
+window.addEventListener('agri:langchange', () => {
+  updateFarmerSelects();
+  updateFarmerPageTitle(_currentSection);
+  renderFarmerProducts(_cachedFarmerProducts);
+  renderFarmerOrders(_cachedFarmerOrders);
+  renderFarmerNotifications();
+  if (_currentSection === 'hire-workers' || _cachedFarmerWorkers.length > 0) {
+    renderFarmerWorkers(_cachedFarmerWorkers);
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateFarmerSelects();
+  showSection('dashboard');
+  loadFarmerNotifications();
+  setInterval(loadFarmerNotifications, 10000);
+});
+</script>
+</body>
+</html>
+

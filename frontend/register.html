@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="register.pageTitle">Register Account — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+body {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 50%, #FF8F00 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+}
+.register-card {
+  background: white;
+  border-radius: 24px;
+  padding: 40px;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+}
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.role-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 6px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--border); font-size: 12px; font-weight: 700;
+  transition: all 0.2s; color: var(--text-muted);
+}
+.role-tab .emoji { font-size: 22px; }
+.role-tab:hover { border-color: var(--primary); background: #F1F8E9; }
+.role-tab.active { border-color: var(--primary); background: var(--primary); color: white; }
+.role-tab[data-role="worker"].active { border-color: var(--accent); background: var(--accent); }
+.role-tab[data-role="producer"].active { border-color: #6A1B9A; background: #6A1B9A; }
+.role-tab[data-role="consumer"].active { border-color: #1565C0; background: #1565C0; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .register-card { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="register-card">
+  <div style="text-align:center;margin-bottom:24px">
+    <div style="font-size:44px">🌾</div>
+    <h1 style="font-size:24px;font-weight:800;color:var(--primary);margin-top:6px" data-i18n="register.title">Join AgriConnect</h1>
+    <p style="font-size:13px;color:var(--text-muted)" data-i18n="register.subtitle">Create your free account to trade produce or find agricultural work</p>
+  </div>
+
+  <!-- Role Selection -->
+  <div class="role-tabs">
+    <div class="role-tab active" data-role="farmer">
+      <span class="emoji">🌾</span><span data-i18n="role.farmer">Farmer</span>
+    </div>
+    <div class="role-tab" data-role="worker">
+      <span class="emoji">👨‍🌾</span><span data-i18n="role.worker">Worker</span>
+    </div>
+    <div class="role-tab" data-role="consumer">
+      <span class="emoji">🛒</span><span data-i18n="role.consumer">Consumer</span>
+    </div>
+    <div class="role-tab" data-role="producer">
+      <span class="emoji">🏭</span><span data-i18n="role.producer">Producer</span>
+    </div>
+  </div>
+
+  <form id="register-form">
+    <div class="form-group">
+      <label class="form-label" data-i18n="register.fullName">Full Name *</label>
+      <input type="text" class="form-input" id="reg-name" data-i18n-placeholder="register.namePlaceholder" placeholder="e.g. Ramesh Patel" required />
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.phone">Phone Number *</label>
+        <input type="tel" class="form-input" id="reg-phone" data-i18n-placeholder="login.phonePlaceholder" placeholder="e.g. 9876543210" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.password">Password *</label>
+        <input type="password" class="form-input" id="reg-password" data-i18n-placeholder="register.passwordPlaceholder" placeholder="At least 6 characters" minlength="6" required />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.city">District / City *</label>
+        <input type="text" class="form-input" id="reg-city" data-i18n-placeholder="register.cityPlaceholder" placeholder="e.g. Pune, Nashik, Mandya" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.state">State *</label>
+        <input type="text" class="form-input" id="reg-state" data-i18n-placeholder="register.statePlaceholder" placeholder="e.g. Maharashtra, Karnataka" required />
+      </div>
+    </div>
+
+    <!-- Farmer Specific Fields -->
+    <div id="fields-farmer" class="grid-2">
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.farmSize">Farm Land Size</label>
+        <input type="text" class="form-input" id="reg-farmsize" data-i18n-placeholder="register.farmSizePlaceholder" placeholder="e.g. 15 Acres" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.mainCrops">Main Crops / Produce</label>
+        <input type="text" class="form-input" id="reg-crops" data-i18n-placeholder="register.cropsPlaceholder" placeholder="e.g. Wheat, Tomato, Cashew" />
+      </div>
+    </div>
+
+    <!-- Worker Specific Fields -->
+    <div id="fields-worker" class="grid-2" style="display:none">
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.primarySkill">Primary Labor Skill *</label>
+        <select class="form-input" id="reg-service-type">
+          <option value="cutting">🍅 Tomato Cutting &amp; Sorting</option>
+          <option value="harvesting">🌾 Wheat &amp; Grain Harvesting</option>
+          <option value="spraying">🚿 Crop &amp; Pesticide Spraying</option>
+          <option value="planting">🌱 Sowing &amp; Transplanting</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="register.dailyWage">Expected Daily Wage (₹/day) *</label>
+        <input type="number" class="form-input" id="reg-dailyrate" data-i18n-placeholder="register.wagePlaceholder" placeholder="e.g. 450" />
+      </div>
+    </div>
+
+    <!-- Producer Specific Fields -->
+    <div id="fields-producer" style="display:none" class="form-group">
+      <label class="form-label" data-i18n="register.companyName">Agro Business / Company Name</label>
+      <input type="text" class="form-input" id="reg-company" data-i18n-placeholder="register.companyPlaceholder" placeholder="e.g. Kisan Agro Processing Ltd" />
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:10px" id="reg-btn">
+      <i class="fas fa-check-circle"></i> <span data-i18n="register.submit">Complete Registration</span>
+    </button>
+  </form>
+
+  <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-top:20px">
+    <span data-i18n="register.haveAccount">Already have an account?</span> <a href="login.html" style="color:var(--primary);font-weight:700" data-i18n="common.signIn">Sign In</a>
+  </div>
+  <div style="text-align:center;margin-top:10px">
+    <a href="index.html" style="font-size:12px;color:var(--text-muted)" data-i18n="common.backToHome">← Back to Homepage</a>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+let selectedRole = 'farmer';
+
+document.querySelectorAll('.role-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    selectedRole = tab.dataset.role;
+
+    document.getElementById('fields-farmer').style.display = selectedRole === 'farmer' ? 'grid' : 'none';
+    document.getElementById('fields-worker').style.display = selectedRole === 'worker' ? 'grid' : 'none';
+    document.getElementById('fields-producer').style.display = selectedRole === 'producer' ? 'block' : 'none';
+  });
+});
+
+function updateRegisterOptions() {
+  if (!window.AgriI18n) return;
+  const sel = document.getElementById('reg-service-type');
+  if (!sel) return;
+  const map = {
+    cutting: `🍅 ${AgriI18n.t('srv.cutting')}`,
+    harvesting: `🌾 ${AgriI18n.t('srv.harvesting')}`,
+    spraying: `🚿 ${AgriI18n.t('srv.sprayingOpt')}`,
+    planting: `🌱 ${AgriI18n.t('srv.plantingOpt')}`,
+  };
+  Array.from(sel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+}
+document.addEventListener('DOMContentLoaded', updateRegisterOptions);
+window.addEventListener('agri:langchange', updateRegisterOptions);
+
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const T = (k) => window.AgriI18n ? AgriI18n.t(k) : k;
+  const btn = document.getElementById('reg-btn');
+  btn.innerHTML = `<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite"></span> ${T('register.creating')}`;
+  btn.disabled = true;
+
+  const payload = {
+    name: document.getElementById('reg-name').value,
+    phone: document.getElementById('reg-phone').value,
+    password: document.getElementById('reg-password').value,
+    role: selectedRole,
+    city: document.getElementById('reg-city').value,
+    state: document.getElementById('reg-state').value,
+    farmSize: document.getElementById('reg-farmsize')?.value || '',
+    cropsGrown: document.getElementById('reg-crops')?.value || '',
+    skills: document.getElementById('reg-service-type')?.value || '',
+    dailyRate: document.getElementById('reg-dailyrate')?.value || '',
+    companyName: document.getElementById('reg-company')?.value || '',
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || T('register.failed'));
+
+    Auth.save(json.data.token, json.data.user.role, json.data.user.name, json.data.user.city);
+    localStorage.setItem('agri_user', JSON.stringify(json.data.user));
+    agriToast(T('register.success'), 'success');
+    setTimeout(() => {
+      Auth.goToDashboard();
+    }, 700);
+  } catch (err) {
+    agriToast(err.message, 'error');
+    btn.innerHTML = `<i class="fas fa-check-circle"></i> <span data-i18n="register.submit">${T('register.submit')}</span>`;
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

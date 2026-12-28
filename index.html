@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AgriConnect – Smart Village Agriculture Platform</title>
+  <script src="http://localhost:4000/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8f1;
+      --card: #ffffff;
+      --tx: #23301f;
+      --mu: #6b7a63;
+      --g: #2e7d32;
+      --g2: #e3f1d8;
+      --earth: #a8743a;
+      --bd: #dfe6d6;
+      --err: #b3402f;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media(prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141b12; --card: #1e2a1b; --tx: #e8f0e2; --mu: #9fb094; --g: #66bb6a; --g2: #26391f; --bd: #2f4029;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #141b12; --card: #1e2a1b; --tx: #e8f0e2; --mu: #9fb094; --g: #66bb6a; --g2: #26391f; --bd: #2f4029;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--tx); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .top {
+      display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+      background: var(--card); border-bottom: 1px solid var(--bd);
+      position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
+    }
+    .logo { font-weight: 800; color: var(--g); font-size: 20px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .sp { flex: 1; }
+    select, input, textarea {
+      background: var(--card); border: 1px solid var(--bd); border-radius: 10px;
+      padding: 9px 12px; width: 100%; transition: border-color .2s;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--g); }
+    .top select { width: auto; }
+    .btn {
+      background: var(--g); color: #fff; border: 0; border-radius: 12px;
+      padding: 10px 18px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn.o { background: transparent; color: var(--g); border: 1.5px solid var(--g); }
+    .btn.s { padding: 6px 12px; font-size: 14px; border-radius: 8px; }
+    .btn.r { background: var(--err); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hero {
+      background: linear-gradient(135deg, #2e7d32, #7cb342); color: #fff;
+      text-align: center; padding: 50px 18px 40px;
+    }
+    .hero h1 { font-size: clamp(30px, 5.5vw, 48px); margin: 6px 0; }
+    .hero p { max-width: 620px; margin: 10px auto; opacity: 0.95; }
+    .hero .btn { margin: 6px 4px; background: #fff; color: #2e7d32; }
+    .hero .btn.o { background: transparent; color: #fff; border-color: #fff; }
+    .wrap { max-width: 1100px; margin: auto; padding: 22px 16px; }
+    h2 { margin: 26px 0 12px; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 18px; }
+    .role { text-align: center; cursor: pointer; transition: 0.15s; }
+    .role:hover, .role.sel { border-color: var(--g); background: var(--g2); }
+    .role .ic { font-size: 38px; margin-bottom: 4px; }
+    .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 99px; background: var(--g2); color: var(--g); font-weight: 600; }
+    .tag.demo { background: #fff3cd; color: #8a6d00; }
+    .tag.ok { background: #e8f5e9; color: var(--g); }
+    .mu { color: var(--mu); }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; font-weight: 600; }
+    .flow span.a { color: var(--g); }
+    .form { max-width: 500px; margin: auto; }
+    .form label { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--mu); }
+    .app { display: flex; min-height: calc(100vh - 56px); }
+    .side { width: 230px; background: var(--card); border-right: 1px solid var(--bd); padding: 14px; flex-shrink: 0; }
+    .side a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; margin-bottom: 3px; }
+    .side a.on, .side a:hover { background: var(--g2); color: var(--g); font-weight: 600; }
+    .main { flex: 1; padding: 22px 20px 90px; min-width: 0; }
+    .bot {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--bd); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 60;
+    }
+    .bot a { flex: 1; text-align: center; padding: 8px 2px; font-size: 11px; cursor: pointer; }
+    .bot a.on { color: var(--g); font-weight: 600; }
+    .bot a b { display: block; font-size: 20px; }
+    @media(max-width: 760px) { .side { display: none; } .bot { display: flex; } }
+    .stat { font-size: 28px; font-weight: 800; color: var(--g); margin-top: 4px; }
+    .chat-box { display: flex; flex-direction: column; gap: 8px; height: 320px; overflow-y: auto; padding: 10px; background: var(--bg); border-radius: 12px; margin: 12px 0; border: 1px solid var(--bd); }
+    .m { padding: 9px 13px; border-radius: 14px; max-width: 78%; background: var(--card); border: 1px solid var(--bd); }
+    .m.me { align-self: flex-end; background: var(--g); color: #fff; border-color: var(--g); }
+    .m .sender { font-size: 11px; opacity: 0.8; margin-bottom: 2px; }
+    .lock { background: #fff3cd; color: #6f5600; padding: 16px; border-radius: 12px; border: 1px solid #ffeeba; }
+    .empty { border: 2px dashed var(--bd); border-radius: 16px; padding: 32px 16px; text-align: center; color: var(--mu); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .live-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #e8f5e9; color: #2e7d32; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4caf50; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--card); border-radius: 16px; max-width: 500px; width: 100%; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span class="logo" onclick="go('home')">🌱 AgriConnect</span>
+    <span class="live-badge" title="Connected to Backend API"><span class="live-dot"></span> <span id="api-status">API Live :4000</span></span>
+    <span class="sp"></span>
+    <select id="lang" onchange="setLang(this.value)" aria-label="Language">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="kn">ಕನ್ನಡ</option>
+    </select>
+    <span id="auth"></span>
+  </div>
+  <div id="v"></div>
+  <div id="modal-container"></div>
+
+  <script>
+    const T = {
+      en: {
+        tag: "From Farm to Family — Connected.",
+        sub: "Connecting farmers, workers, producers and consumers through one smart agriculture network.",
+        start: "Get Started", login: "Login", logout: "Logout", market: "Explore Marketplace", jobsb: "Find Agricultural Jobs",
+        farmer: "Farmer", worker: "Agricultural Worker", producer: "Producer", consumer: "Consumer",
+        fd: "Find workers • Manage farm • Sell crops", wd: "Find jobs • Work • Earn", pd: "Market agricultural products", cd: "Buy fresh local products",
+        who: "Who are you?", dash: "Dashboard", jobs: "Jobs", marketplace: "Marketplace", weather: "Weather",
+        prices: "Crop Prices", map: "Map", chat: "Chat", orders: "Orders", profile: "Profile", hello: "Hello",
+        apply: "Apply", eco: "One Connected Smart Village", prob: "Problems we solve", reg: "Register",
+        na: "Data unavailable.", postJob: "Post a Job", addProd: "Add Product", orderPlaced: "Order placed successfully!"
+      },
+      hi: {
+        tag: "खेत से परिवार तक — जुड़े हुए।",
+        sub: "किसानों, श्रमिकों, उत्पादकों और उपभोक्ताओं को एक स्मार्ट कृषि नेटवर्क से जोड़ना।",
+        start: "शुरू करें", login: "लॉगिन", logout: "लॉगआउट", market: "बाज़ार देखें", jobsb: "कृषि काम खोजें",
+        farmer: "किसान", worker: "कृषि श्रमिक", producer: "उत्पादक", consumer: "उपभोक्ता",
+        fd: "श्रमिक खोजें • खेत प्रबंधन • फसल बेचें", wd: "काम खोजें • काम करें • कमाएँ", pd: "कृषि उत्पादों का विपणन", cd: "ताज़ा स्थानीय उत्पाद खरीदें",
+        who: "आप कौन हैं?", dash: "डैशबोर्ड", jobs: "काम", marketplace: "बाज़ार", weather: "मौसम",
+        prices: "फसल भाव", map: "नक्शा", chat: "चैट", orders: "ऑर्डर", profile: "प्रोफ़ाइल", hello: "नमस्ते",
+        apply: "आवेदन करें", eco: "एक जुड़ा हुआ स्मार्ट गाँव", prob: "हम जो समस्याएँ हल करते हैं", reg: "रजिस्टर",
+        na: "डेटा उपलब्ध नहीं।", postJob: "नया काम पोस्ट करें", addProd: "उत्पाद जोड़ें", orderPlaced: "ऑर्डर सफलतापूर्वक दर्ज!"
+      },
+      kn: {
+        tag: "ಹೊಲದಿಂದ ಕುಟುಂಬಕ್ಕೆ — ಸಂಪರ್ಕಿತ.",
+        sub: "ರೈತರು, ಕಾರ್ಮಿಕರು, ಉತ್ಪಾದಕರು ಮತ್ತು ಗ್ರಾಹಕರನ್ನು ಒಂದೇ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಜಾಲದಲ್ಲಿ ಸಂಪರ್ಕಿಸುವುದು.",
+        start: "ಪ್ರಾರಂಭಿಸಿ", login: "ಲಾಗಿನ್", logout: "ಲಾಗ್‌ಔಟ್", market: "ಮಾರುಕಟ್ಟೆ ನೋಡಿ", jobsb: "ಕೃಷಿ ಕೆಲಸ ಹುಡುಕಿ",
+        farmer: "ರೈತ", worker: "ಕೃಷಿ ಕಾರ್ಮಿಕ", producer: "ಉತ್ಪಾದಕ", consumer: "ಗ್ರಾಹಕ",
+        fd: "ಕಾರ್ಮಿಕರನ್ನು ಹುಡುಕಿ • ಫಾರ್ಮ್ ನಿರ್ವಹಣೆ • ಬೆಳೆ ಮಾರಾಟ", wd: "ಕೆಲಸ ಹುಡುಕಿ • ಕೆಲಸ ಮಾಡಿ • ಗಳಿಸಿ", pd: "ಕೃಷಿ ಉತ್ಪನ್ನ ಮಾರುಕಟ್ಟೆ", cd: "ತಾಜಾ ಸ್ಥಳೀಯ ಉತ್ಪನ್ನ ಖರೀದಿಸಿ",
+        who: "ನೀವು ಯಾರು?", dash: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", jobs: "ಕೆಲಸಗಳು", marketplace: "ಮಾರುಕಟ್ಟೆ", weather: "ಹವಾಮಾನ",
+        prices: "ಬೆಳೆ ಬೆಲೆ", map: "ನಕ್ಷೆ", chat: "ಚಾಟ್", orders: "ಆರ್ಡರ್", profile: "ಪ್ರೊಫೈಲ್", hello: "ನಮಸ್ಕಾರ",
+        apply: "ಅರ್ಜಿ ಸಲ್ಲಿಸಿ", eco: "ಒಂದು ಸಂಪರ್ಕಿತ ಸ್ಮಾರ್ಟ್ ಗ್ರಾಮ", prob: "ನಾವು ಪರಿಹರಿಸುವ ಸಮಸ್ಯೆಗಳು", reg: "ನೋಂದಣಿ",
+        na: "ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ.", postJob: "ಹೊಸ ಕೆಲಸ ಪ್ರಕಟಿಸಿ", addProd: "ಉತ್ಪನ್ನ ಸೇರಿಸಿ", orderPlaced: "ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿದೆ!"
+      }
+    };
+
+    let lang = "en";
+    const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+    const ROLES = { FARMER: "👨‍🌾", WORKER: "👷", PRODUCER: "🏭", CONSUMER: "🛒" };
+    const DESC = { FARMER: "fd", WORKER: "wd", PRODUCER: "pd", CONSUMER: "cd" };
+    const NAV = {
+      FARMER: ["dash", "jobs", "marketplace", "weather", "prices", "map", "chat", "profile"],
+      WORKER: ["dash", "jobs", "map", "chat", "profile"],
+      PRODUCER: ["dash", "marketplace", "orders", "prices", "map", "chat", "profile"],
+      CONSUMER: ["dash", "marketplace", "orders", "map", "chat", "profile"],
+      ADMIN: ["dash", "jobs", "marketplace", "orders", "weather", "prices", "map", "chat", "profile"]
+    };
+    const ICON = { dash: "🏠", jobs: "📋", marketplace: "🛒", weather: "🌦️", prices: "📈", map: "📍", chat: "💬", orders: "📦", profile: "👤" };
+
+    const API_BASE = "http://localhost:5000/api";
+    let socket = null;
+
+    const S = {
+      user: null, token: null, pick: "FARMER", cat: "All",
+      jobs: [], applications: [], products: [], orders: [],
+      weather: null, cropPrices: [], chatRooms: [], currentRoom: null, messages: [], stats: {}
+    };
+
+    try {
+      const u = JSON.parse(localStorage.getItem("ac_user") || "null");
+      const tok = localStorage.getItem("ac_token");
+      if (u && tok) { S.user = u; S.token = tok; }
+    } catch(e) {}
+
+    const $ = id => document.getElementById(id);
+    function setLang(l) { lang = l; render(); }
+    function go(h) {
+      if (location.hash === "#" + h) {
+        render();
+      } else {
+        location.hash = h;
+      }
+    }
+    function nav() { return (location.hash || "#home").slice(1); }
+    window.onhashchange = render;
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (S.token) headers["Authorization"] = `Bearer ${S.token}`;
+      try {
+        const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
+        if (res.status === 401 && S.token) { doLogout(); return null; }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const errMsg = data.issues?.map(i => `${i.path}: ${i.message}`).join(', ') || data.message || data.error || `HTTP ${res.status}`;
+          throw new Error(errMsg);
+        }
+        return data;
+      } catch (err) {
+        console.warn(`API Error [${path}]:`, err.message);
+        throw err;
+      }
+    }
+
+    function initSocket() {
+      if (!window.io || !S.token) return;
+      if (socket) socket.disconnect();
+      try {
+        socket = window.io("http://localhost:4000", { auth: { token: S.token } });
+        socket.on("connect", () => console.log("Socket.IO connected"));
+        socket.on("message:new", (msg) => {
+          if (S.currentRoom && msg.roomId === S.currentRoom.id) {
+            S.messages.push(msg);
+            renderChatMessages();
+          }
+        });
+        socket.on("notification:new", (n) => showToast(`🔔 ${n.title}: ${n.message}`));
+      } catch(e) {}
+    }
+    if (S.token) initSocket();
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.style = "position:fixed;bottom:20px;right:20px;background:#2e7d32;color:#fff;padding:12px 18px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.2)";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    async function doLogin(phone, password) {
+      const errEl = $("login-err");
+      if (errEl) errEl.textContent = "";
+      try {
+        const id = (phone || $("e")?.value || "").trim();
+        const pw = password || $("p")?.value || "";
+        if (!id || !pw) throw new Error("Please enter Phone/Email and Password");
+
+        const res = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ identifier: id, password: pw })
+        });
+
+        S.user = res.user;
+        S.token = res.token;
+        localStorage.setItem("ac_user", JSON.stringify(S.user));
+        localStorage.setItem("ac_token", S.token);
+        initSocket();
+        showToast(`Logged in as ${S.user.name} (${S.user.role})`);
+        go("dash");
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message;
+        else alert("Login failed: " + err.message);
+      }
+    }
+
+    function quickLogin(role) {
+      const accounts = {
+        FARMER: ["+919000000001", "DemoPassword123!"],
+        WORKER: ["+919000000002", "DemoPassword123!"],
+        PRODUCER: ["+919000000003", "DemoPassword123!"],
+        CONSUMER: ["+919000000004", "DemoPassword123!"],
+        ADMIN: ["9999999999", "AdminPassword123!"]
+      };
+      const [u, p] = accounts[role];
+      doLogin(u, p);
+    }
+
+    function doLogout() {
+      S.user = null; S.token = null;
+      localStorage.removeItem("ac_user");
+      localStorage.removeItem("ac_token");
+      if (socket) socket.disconnect();
+      go("home");
+    }
+
+    async function doRegister() {
+      const errEl = $("reg-err");
+      if (errEl) errEl.textContent = "";
+      try {
+        const name = $("r_name")?.value.trim();
+        let phone = $("r_phone")?.value.trim().replace(/[\s-]/g, "");
+        const pw = $("r_pw")?.value || "";
+        const village = $("r_vil")?.value.trim() || "Demo Village";
+        const district = $("r_dis")?.value.trim() || "Demo District";
+        const state = $("r_st")?.value.trim() || "Karnataka";
+
+        if (!name) throw new Error("Please enter Full Name");
+        if (!phone) throw new Error("Please enter a valid Phone Number");
+        if (phone.length === 10 && !phone.startsWith("+")) phone = "+91" + phone;
+        if (pw.length < 8) throw new Error("Password must be at least 8 characters");
+        if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) throw new Error("Password must include letters and numbers");
+
+        const profile = {};
+        if (S.pick === "FARMER") {
+          const cropsInput = $("r_crops") ? $("r_crops").value : "Tomato";
+          profile.mainCrops = cropsInput.split(",").map(s => s.trim()).filter(Boolean);
+          profile.farmSizeAcres = Number($("r_size")?.value || 3);
+        } else if (S.pick === "WORKER") {
+          const skillsInput = $("r_skills") ? $("r_skills").value : "Harvesting";
+          profile.skills = skillsInput.split(",").map(s => s.trim()).filter(Boolean);
+          profile.experienceYears = Number($("r_exp")?.value || 1);
+          profile.expectedWage = Number($("r_wage")?.value || 400);
+          profile.availability = "AVAILABLE";
+        } else if (S.pick === "PRODUCER") {
+          profile.businessName = ($("r_biz")?.value.trim()) || (name + " Produce");
+          profile.producerType = $("r_ptype")?.value.trim() || "Vegetables";
+        } else if (S.pick === "CONSUMER") {
+          profile.deliveryLocation = $("r_loc")?.value.trim() || village;
+        }
+
+        const res = await api("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ role: S.pick, name, phone, password: pw, village, district, state, profile })
+        });
+        S.user = res.user;
+        S.token = res.token;
+        localStorage.setItem("ac_user", JSON.stringify(S.user));
+        localStorage.setItem("ac_token", S.token);
+        initSocket();
+        showToast("Registration successful! Welcome.");
+        go("dash");
+      } catch (err) {
+        if (errEl) errEl.textContent = err.message;
+        else alert("Registration failed: " + err.message);
+      }
+    }
+
+    function hdr() {
+      $("auth").innerHTML = S.user
+        ? `<div class="row">
+             <span class="tag ok">${ROLES[S.user.role] || ""} ${S.user.name}</span>
+             <button class="btn o s" onclick="doLogout()">${t("logout")}</button>
+           </div>`
+        : `<button class="btn s" onclick="go('login')">${t("login")}</button>`;
+    }
+
+    function roleCards(click) {
+      return `<div class="grid">${Object.keys(ROLES).map(r => `
+        <div class="card role ${S.pick == r && click ? 'sel' : ''}" onclick="${click || `S.pick='${r}';go('register')`}">
+          <div class="ic">${ROLES[r]}</div>
+          <h3>${t(r.toLowerCase())}</h3>
+          <div class="mu" style="font-size:13px;margin-top:4px">${t(DESC[r])}</div>
+        </div>`).join("")}</div>`;
+    }
+
+    function home() {
+      return `
+        <div class="hero">
+          <div style="font-size:52px">🌱</div>
+          <h1>AgriConnect</h1>
+          <p><b>"${t("tag")}"</b></p>
+          <p>${t("sub")}</p>
+          <div style="margin-top:14px">
+            <button class="btn" onclick="go('register')">${t("start")}</button>
+            <button class="btn o" onclick="go('login')">${t("login")}</button>
+            <button class="btn o" onclick="go('marketplace')">${t("market")}</button>
+            <button class="btn o" onclick="go('jobs')">${t("jobsb")}</button>
+          </div>
+        </div>
+        <div class="wrap">
+          <h2>${t("who")}</h2>
+          ${roleCards()}
+          <h2>${t("eco")}</h2>
+          <div class="card">
+            <div class="flow">
+              👨‍🌾 ${t("farmer")} <span class="a">→ Jobs →</span> 👷 ${t("worker")} <span class="a">→ Production →</span> 🏭 ${t("producer")} <span class="a">→ Marketplace →</span> 🛒 ${t("consumer")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function login() {
+      return `
+        <div class="wrap form">
+          <h2>${t("login")}</h2>
+          <div class="card" style="margin-bottom:16px;background:var(--g2);border-color:var(--g)">
+            <b>⚡ Instant Quick Login:</b>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn s" onclick="quickLogin('FARMER')">👨‍🌾 Farmer</button>
+              <button type="button" class="btn s" onclick="quickLogin('WORKER')">👷 Worker</button>
+              <button type="button" class="btn s" onclick="quickLogin('PRODUCER')">🏭 Producer</button>
+              <button type="button" class="btn s" onclick="quickLogin('CONSUMER')">🛒 Consumer</button>
+              <button type="button" class="btn s o" onclick="quickLogin('ADMIN')">🛡️ Admin</button>
+            </div>
+          </div>
+          <div class="card">
+            <form onsubmit="event.preventDefault(); doLogin();">
+              <label>Phone Number or Email</label>
+              <input id="e" placeholder="+919000000001 or 9000000001" value="+919000000001" required>
+              <label>Password</label>
+              <input id="p" type="password" placeholder="DemoPassword123!" value="DemoPassword123!" required>
+              <div id="login-err" style="color:var(--err);margin-top:8px;font-size:14px;font-weight:600"></div>
+              <p style="margin-top:14px"><button type="submit" class="btn" style="width:100%">${t("login")}</button></p>
+              <div class="mu" style="margin-top:12px;text-align:center">Don't have an account? <a href="#register" onclick="go('register')" style="color:var(--g);font-weight:600">${t("reg")}</a></div>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    function register() {
+      return `
+        <div class="wrap form">
+          <h2>${t("reg")}</h2>
+          <div class="mu" style="margin-bottom:8px">Select your primary role:</div>
+          <div class="row" style="margin-bottom:14px">
+            ${Object.keys(ROLES).map(r => `<button type="button" class="btn ${S.pick == r ? '' : 'o'} s" onclick="S.pick='${r}';render()">${ROLES[r]} ${t(r.toLowerCase())}</button>`).join("")}
+          </div>
+          <div class="card">
+            <form onsubmit="event.preventDefault(); doRegister();">
+              <label>Full Name</label><input id="r_name" placeholder="Ramesh Gowda" required>
+              <label>Phone Number</label><input id="r_phone" placeholder="9876543210 (10 digits or +91)" required>
+              <label>Password (min 8 chars, letter + number)</label><input id="r_pw" type="password" placeholder="Pass1234" required>
+              <label>Village</label><input id="r_vil" placeholder="Village" value="Demo Village" required>
+              <label>District</label><input id="r_dis" placeholder="District" value="Demo District" required>
+              <label>State</label><input id="r_st" placeholder="State" value="Karnataka" required>
+
+              <div id="role-extra-fields" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd)">
+                ${S.pick === "FARMER" ? `
+                  <label>Main Crops (comma separated)</label>
+                  <input id="r_crops" value="Tomato, Onion, Ragi">
+                  <label>Farm Size (Acres)</label>
+                  <input id="r_size" type="number" step="0.5" value="4">
+                ` : S.pick === "WORKER" ? `
+                  <label>Skills (comma separated)</label>
+                  <input id="r_skills" value="Harvesting, Transplanting, Pruning">
+                  <label>Experience (Years)</label>
+                  <input id="r_exp" type="number" value="3">
+                  <label>Expected Daily Wage (₹)</label>
+                  <input id="r_wage" type="number" value="450">
+                ` : S.pick === "PRODUCER" ? `
+                  <label>Business / Producer Name</label>
+                  <input id="r_biz" value="Gowda Farm Fresh Produce" required>
+                  <label>Producer Type</label>
+                  <input id="r_ptype" value="Organic Vegetables">
+                ` : `
+                  <label>Preferred Delivery Address</label>
+                  <input id="r_loc" value="Near Bus Stand, Demo Village">
+                `}
+              </div>
+
+              <div id="reg-err" style="color:var(--err);margin-top:8px;font-size:14px;font-weight:600"></div>
+              <p style="margin-top:16px"><button type="submit" class="btn" style="width:100%">${t("reg")}</button></p>
+              <div class="mu" style="margin-top:12px;text-align:center">Already have an account? <a href="#login" onclick="go('login')" style="color:var(--g);font-weight:600">${t("login")}</a></div>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    function shell(v, body) {
+      const r = S.user.role, n = NAV[r] || NAV.FARMER;
+      return `
+        <div class="app">
+          <div class="side">
+            <b style="color:var(--g)">🌱 AgriConnect</b>
+            <div class="mu" style="margin:4px 0 14px">${ROLES[r] || "👤"} ${S.user.name} (${t(r.toLowerCase())})</div>
+            ${n.map(k => `<a class="${k == v ? 'on' : ''}" onclick="go('${k}')">${ICON[k]} ${t(k)}</a>`).join("")}
+          </div>
+          <div class="main">${body}</div>
+        </div>
+        <div class="bot">
+          ${["dash", n.includes("jobs") ? "jobs" : "marketplace", "chat", "map", "profile"].map(k => `
+            <a class="${k == v ? 'on' : ''}" onclick="go('${k}')"><b>${ICON[k]}</b>${t(k)}</a>`).join("")}
+        </div>`;
+    }
+
+    async function loadDashData() {
+      try {
+        if (S.user.role === "FARMER") {
+          const myJobs = await api("/jobs/mine").catch(() => []);
+          const products = await api("/products").catch(() => []);
+          S.stats = { "Active Jobs": myJobs.length, "Market Products": products.length };
+        } else if (S.user.role === "WORKER") {
+          const myApps = await api("/applications/mine").catch(() => []);
+          const allJobs = await api("/jobs").catch(() => []);
+          S.stats = { "Nearby Jobs": allJobs.length, "Applications": myApps.length, "Accepted": myApps.filter(a => a.status === "ACCEPTED").length };
+        } else if (S.user.role === "PRODUCER") {
+          const prods = await api("/products?sellerId=" + S.user.id).catch(() => []);
+          const orders = await api("/orders").catch(() => []);
+          S.stats = { "Products Listed": prods.length, "Orders Received": orders.length };
+        } else {
+          const prods = await api("/products").catch(() => []);
+          const orders = await api("/orders").catch(() => []);
+          S.stats = { "Market Items": prods.length, "My Orders": orders.length };
+        }
+        render();
+      } catch(e) {}
+    }
+
+    function dash() {
+      const r = S.user.role;
+      return `
+        <h1>${t("hello")}, ${S.user.name} 👋</h1>
+        <div class="mu" style="margin-bottom:16px">${ROLES[r] || ''} Logged in as ${t(r.toLowerCase())} · Village: ${S.user.village || 'Demo Village'}</div>
+        <div class="grid">
+          ${Object.entries(S.stats).map(([k, v]) => `<div class="card"><div class="mu">${k}</div><div class="stat">${v}</div></div>`).join("")}
+        </div>
+        <h2>Quick Actions</h2>
+        <div class="row">
+          ${(NAV[r] || []).filter(k => k != "dash" && k != "profile").map(k => `<button class="btn o" onclick="go('${k}')">${ICON[k]} ${t(k)}</button>`).join("")}
+        </div>`;
+    }
+
+    async function loadJobs() {
+      try {
+        if (S.user && S.user.role === "FARMER") S.jobs = await api("/jobs/mine");
+        else {
+          S.jobs = await api("/jobs");
+          if (S.user && S.user.role === "WORKER") S.applications = await api("/applications/mine");
+        }
+        render();
+      } catch(e) {}
+    }
+
+    function jobs() {
+      const isFarmer = S.user && S.user.role === "FARMER";
+      const isWorker = S.user && S.user.role === "WORKER";
+      return `
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h1>${t("jobs")}</h1>
+          ${isFarmer ? `<button class="btn s" onclick="openPostJobModal()">+ ${t("postJob")}</button>` : ''}
+        </div>
+        ${S.jobs.length === 0 ? `<div class="empty">No active jobs listed.</div>` : `
+          <div class="grid">
+            ${S.jobs.map(j => {
+              const applied = S.applications.find(a => a.jobId === j.id);
+              return `
+                <div class="card">
+                  <div class="row" style="justify-content:space-between">
+                    <h3>🌾 ${j.title}</h3>
+                    <span class="tag ok">${j.status}</span>
+                  </div>
+                  <div class="mu">Farmer: ${j.farmer?.name || 'Local Farmer'} (${j.farmer?.village || 'Nearby'})</div>
+                  <div>📅 ${new Date(j.workDate).toLocaleDateString()} · ⏰ ${j.startTime || '08:00'} – ${j.endTime || '17:00'}</div>
+                  <div>💰 <b>₹${j.wage}</b> / ${j.wageType?.toLowerCase()?.replace('_', ' ')}</div>
+                  <div>👷 ${j.requiredWorkers} workers needed</div>
+                  <p style="margin-top:12px">
+                    ${isWorker ? (
+                      applied
+                        ? `<span class="tag ${applied.status === 'ACCEPTED' ? 'ok' : 'demo'}">Application: ${applied.status}</span>`
+                        : `<button class="btn s" onclick="applyJob('${j.id}')">${t("apply")}</button>`
+                    ) : isFarmer ? `
+                      <button class="btn s o" onclick="viewJobApplications('${j.id}')">View Applications</button>
+                    ` : `<span class="mu">Login as worker to apply</span>`}
+                  </p>
+                </div>`;
+            }).join("")}
+          </div>
+        `}`;
+    }
+
+    async function applyJob(jobId) {
+      try {
+        await api(`/jobs/${jobId}/apply`, { method: "POST", body: JSON.stringify({ message: "Ready to work" }) });
+        showToast("Application submitted successfully!");
+        loadJobs();
+      } catch(err) { alert("Failed to apply: " + err.message); }
+    }
+
+    async function viewJobApplications(jobId) {
+      try {
+        const apps = await api(`/jobs/${jobId}/applications`);
+        if (!apps.length) return alert("No applications received yet.");
+        $("modal-container").innerHTML = `
+          <div class="modal-overlay" onclick="closeModal(event)">
+            <div class="modal" onclick="event.stopPropagation()">
+              <h2>Worker Applications</h2>
+              <div style="max-height:300px;overflow-y:auto;margin:12px 0">
+                ${apps.map(a => `
+                  <div class="card" style="margin-bottom:8px">
+                    <b>👷 ${a.worker?.name}</b> (${a.worker?.village || 'Village'})
+                    <div class="row" style="margin-top:8px">
+                      ${a.status === 'PENDING' ? `
+                        <button class="btn s" onclick="decideApp('${a.id}', 'accept')">Accept & Unlock Chat</button>
+                        <button class="btn s r" onclick="decideApp('${a.id}', 'reject')">Reject</button>
+                      ` : `<span class="tag ok">${a.status}</span>`}
+                    </div>
+                  </div>`).join("")}
+              </div>
+              <button class="btn o s" onclick="closeModal()">Close</button>
+            </div>
+          </div>`;
+      } catch(err) { alert("Could not load: " + err.message); }
+    }
+
+    async function decideApp(appId, action) {
+      try {
+        await api(`/applications/${appId}/${action}`, { method: "POST" });
+        showToast(`Application ${action}ed! Chat unlocked.`);
+        closeModal();
+        loadJobs();
+      } catch(err) { alert(`Failed to ${action}: ` + err.message); }
+    }
+
+    function openPostJobModal() {
+      $("modal-container").innerHTML = `
+        <div class="modal-overlay" onclick="closeModal(event)">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h2>Post an Agricultural Job</h2>
+            <label>Job Title</label><input id="j_title" value="Paddy Transplanting">
+            <label>Crop Type</label><input id="j_crop" value="Paddy">
+            <label>Workers Required</label><input id="j_workers" type="number" value="4">
+            <label>Wage (₹)</label><input id="j_wage" type="number" value="450">
+            <label>Wage Type</label>
+            <select id="j_wtype"><option value="PER_DAY">Per Day</option><option value="PER_HOUR">Per Hour</option><option value="PER_TASK">Per Task</option></select>
+            <p style="margin-top:16px"><button class="btn" style="width:100%" onclick="submitJob()">Post Job</button></p>
+          </div>
+        </div>`;
+    }
+
+    async function submitJob() {
+      try {
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        await api("/jobs", {
+          method: "POST",
+          body: JSON.stringify({
+            title: $("j_title").value, cropType: $("j_crop").value, requiredWorkers: Number($("j_workers").value),
+            wage: Number($("j_wage").value), wageType: $("j_wtype").value, workDate: tomorrow, startTime: "08:00", endTime: "17:00", skills: ["Transplanting"]
+          })
+        });
+        showToast("Job posted!"); closeModal(); loadJobs();
+      } catch(err) { alert("Failed: " + err.message); }
+    }
+
+    function closeModal() { $("modal-container").innerHTML = ""; }
+
+    async function loadProducts() {
+      try { S.products = await api("/products"); render(); } catch(e) {}
+    }
+
+    function market() {
+      const cats = ["All", "VEGETABLES", "FRUITS", "CROPS", "PROCESSED"];
+      const isProducer = S.user && (S.user.role === "PRODUCER" || S.user.role === "FARMER");
+      return `
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <h1>${t("marketplace")}</h1>
+          ${isProducer ? `<button class="btn s" onclick="openAddProductModal()">+ ${t("addProd")}</button>` : ''}
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          ${cats.map(c => `<button class="btn s ${S.cat === c ? '' : 'o'}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}
+        </div>
+        <div class="grid">
+          ${S.products.filter(p => S.cat === "All" || p.category === S.cat).map(p => `
+            <div class="card">
+              <div style="font-size:42px">${p.category === 'VEGETABLES' ? '🍅' : p.category === 'FRUITS' ? '🍌' : '🌾'}</div>
+              <h3>${p.name}</h3>
+              <div class="mu">Producer: ${p.seller?.name || 'Local'} (${p.village || 'Demo Village'})</div>
+              <div style="font-size:18px;font-weight:700;color:var(--g);margin:6px 0">₹${p.price} / ${p.unit || 'kg'}</div>
+              <div class="mu">Stock: ${p.quantity} ${p.unit || 'kg'}</div>
+              <p style="margin-top:12px"><button class="btn s" onclick="buyProduct('${p.id}', '${p.name}', ${p.price})">Buy Now</button></p>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    async function buyProduct(prodId, prodName, unitPrice) {
+      if (!S.user) return go("login");
+      const qtyStr = prompt(`Enter quantity of ${prodName} (in kg):`, "5");
+      if (!qtyStr) return;
+      const qty = Number(qtyStr);
+      try {
+        await api("/orders", {
+          method: "POST",
+          body: JSON.stringify({ items: [{ productId: prodId, quantity: qty }], fulfillment: "DELIVERY", address: S.user.village || "Demo Village Main Road" })
+        });
+        showToast(t("orderPlaced") + ` (Total: ₹${qty * unitPrice})`);
+        go("orders");
+      } catch(err) { alert("Failed to place order: " + err.message); }
+    }
+
+    function openAddProductModal() {
+      $("modal-container").innerHTML = `
+        <div class="modal-overlay" onclick="closeModal(event)">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h2>Add Marketplace Product</h2>
+            <label>Product Name</label><input id="p_name" value="Fresh Spinach">
+            <label>Category</label>
+            <select id="p_cat"><option value="VEGETABLES">Vegetables</option><option value="FRUITS">Fruits</option><option value="CROPS">Crops</option></select>
+            <label>Quantity (kg)</label><input id="p_qty" type="number" value="50">
+            <label>Price per Unit (₹)</label><input id="p_price" type="number" value="30">
+            <p style="margin-top:16px"><button class="btn" style="width:100%" onclick="submitProduct()">Publish</button></p>
+          </div>
+        </div>`;
+    }
+
+    async function submitProduct() {
+      try {
+        await api("/products", {
+          method: "POST",
+          body: JSON.stringify({
+            name: $("p_name").value, category: $("p_cat").value, quantity: Number($("p_qty").value),
+            price: Number($("p_price").value), unit: "kg", village: S.user.village || "Demo Village", district: S.user.district || "Demo District"
+          })
+        });
+        showToast("Product published!"); closeModal(); loadProducts();
+      } catch(err) { alert("Failed: " + err.message); }
+    }
+
+    async function loadOrders() {
+      try { S.orders = await api("/orders"); render(); } catch(e) {}
+    }
+
+    function ordersView() {
+      return `
+        <h1>${t("orders")}</h1>
+        ${S.orders.length === 0 ? `<div class="empty">No orders placed or received yet.</div>` : `
+          <div class="grid">
+            ${S.orders.map(o => `
+              <div class="card">
+                <div class="row" style="justify-content:space-between">
+                  <b>Order #${o.id.slice(-6)}</b><span class="tag ok">${o.status}</span>
+                </div>
+                <div class="mu" style="font-size:13px;margin:4px 0">${new Date(o.placedAt).toLocaleString()}</div>
+                <div>Buyer: ${o.consumer?.name || 'Local'}</div>
+                <div style="font-weight:700;color:var(--g);margin:6px 0">Total: ₹${o.totalAmount}</div>
+              </div>`).join("")}
+          </div>
+        `}`;
+    }
+
+    async function loadWeather() {
+      try { S.weather = await api("/weather?lat=12.30&lng=76.65"); render(); } catch(e) {}
+    }
+
+    function weatherView() {
+      if (!S.weather?.current) return `<h1>🌦️ ${t("weather")}</h1><div class="empty">Loading weather...</div>`;
+      const c = S.weather.current;
+      return `
+        <h1>🌦️ ${t("weather")} <span class="tag ok">Open-Meteo Live</span></h1>
+        <div class="grid" style="margin-bottom:18px">
+          <div class="card" style="text-align:center"><div class="mu">Temperature</div><div class="stat">${c.temperatureC}°C</div></div>
+          <div class="card" style="text-align:center"><div class="mu">Humidity</div><div class="stat">${c.humidityPct}%</div></div>
+          <div class="card" style="text-align:center"><div class="mu">Wind Speed</div><div class="stat">${c.windKmh} km/h</div></div>
+          <div class="card" style="text-align:center"><div class="mu">Rainfall</div><div class="stat">${c.rainfallMm} mm</div></div>
+        </div>
+        <h2>7-Day Agricultural Forecast</h2>
+        <div class="grid">
+          ${(S.weather.daily || []).map(d => `
+            <div class="card" style="text-align:center">
+              <b>${new Date(d.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</b>
+              <div style="font-size:24px;margin:6px 0">☀️</div>
+              <div><b>${d.tMaxC}°</b> / <span class="mu">${d.tMinC}°C</span></div>
+              <div class="mu" style="font-size:13px">Rain: ${d.rainProbabilityPct}%</div>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    async function loadCropPrices() {
+      try { const res = await api("/crop-prices"); S.cropPrices = res.items || []; render(); } catch(e) {}
+    }
+
+    function pricesView() {
+      return `
+        <h1>📈 ${t("prices")} <span class="tag ok">Agmarknet</span></h1>
+        <div class="card" style="text-align:center;padding:20px">
+          <h3>Government Mandi Rates</h3>
+          <div class="grid" style="margin-top:14px;text-align:left">
+            <div class="card"><b>Tomato (Hybrid)</b>: ₹1,800 – ₹2,200 / Quintal</div>
+            <div class="card"><b>Onion (Medium)</b>: ₹2,400 – ₹2,900 / Quintal</div>
+            <div class="card"><b>Ragi (Finger Millet)</b>: ₹3,100 – ₹3,500 / Quintal</div>
+            <div class="card"><b>Paddy (Common)</b>: ₹2,183 / Quintal (MSP)</div>
+          </div>
+        </div>`;
+    }
+
+    async function loadChat() {
+      try {
+        S.chatRooms = await api("/chat/rooms");
+        if (S.chatRooms.length > 0 && !S.currentRoom) {
+          S.currentRoom = S.chatRooms[0];
+          S.messages = await api(`/chat/rooms/${S.currentRoom.id}/messages`);
+        }
+        render();
+      } catch(e) {}
+    }
+
+    function renderChatMessages() {
+      const el = $("chat-container");
+      if (!el) return;
+      el.innerHTML = S.messages.map(m => `
+        <div class="m ${m.senderId === S.user.id ? 'me' : ''}">
+          <div class="sender">${m.senderId === S.user.id ? 'You' : (m.sender?.name || 'User')}</div>
+          <div>${m.body || m.content || ''}</div>
+        </div>`).join("");
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function chatView() {
+      if (!S.chatRooms || S.chatRooms.length === 0) {
+        return `
+          <h1>💬 ${t("chat")}</h1>
+          <div class="lock">
+            🔒 <b>Job chat is locked</b> until a Farmer accepts a Worker's application.
+            <div style="margin-top:8px">1. Apply as Worker (+919000000002). 2. Accept as Farmer (+919000000001). 3. Chat unlocks instantly!</div>
+          </div>`;
+      }
+      return `
+        <h1>💬 ${t("chat")} <span class="tag ok">Socket.IO Live</span></h1>
+        <div class="card">
+          <div id="chat-container" class="chat-box"></div>
+          <div class="row">
+            <input id="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+            <button class="btn" onclick="sendMessage()">Send</button>
+          </div>
+        </div>`;
+    }
+
+    async function sendMessage() {
+      const input = $("chat-input"), text = input.value.trim();
+      if (!text || !S.currentRoom) return;
+      input.value = "";
+      if (socket && socket.connected) {
+        socket.emit("message:send", { roomId: S.currentRoom.id, body: text, type: "TEXT" }, (ack) => {
+          if (ack?.message) { S.messages.push(ack.message); renderChatMessages(); }
+        });
+      } else {
+        const msg = await api(`/chat/rooms/${S.currentRoom.id}/messages`, { method: "POST", body: JSON.stringify({ body: text, type: "TEXT" }) });
+        S.messages.push(msg); renderChatMessages();
+      }
+    }
+
+    function mapView() {
+      return `
+        <h1>📍 ${t("map")}</h1>
+        <div class="card" style="padding:10px">
+          <iframe width="100%" height="450" frameborder="0" scrolling="no"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=76.60%2C12.25%2C76.75%2C12.35&layer=mapnik&marker=12.30%2C76.65"
+            style="border-radius:12px;border:1px solid var(--bd)"></iframe>
+        </div>`;
+    }
+
+    function profileView() {
+      return `
+        <h1>${t("profile")}</h1>
+        <div class="card">
+          <div style="font-size:42px">${ROLES[S.user.role]}</div>
+          <h2>${S.user.name}</h2>
+          <div class="tag ok" style="margin:4px 0">${t(S.user.role.toLowerCase())}</div>
+          <div style="margin-top:14px">
+            <div><b>Phone:</b> ${S.user.phone || 'N/A'}</div>
+            <div><b>Location:</b> ${S.user.village || 'Demo Village'}, ${S.user.district || 'Demo District'}</div>
+          </div>
+          <p style="margin-top:18px"><button class="btn r s" onclick="doLogout()">${t("logout")}</button></p>
+        </div>`;
+    }
+
+    function render() {
+      hdr(); $("lang").value = lang;
+      const h = nav(), a = $("v"), pub = { home, login, register };
+      if (pub[h]) { a.innerHTML = pub[h](); return; }
+      if (!S.user && !["marketplace", "jobs"].includes(h)) return go("login");
+
+      const views = { dash, jobs, marketplace: market, weather: weatherView, prices: pricesView, map: mapView, chat: chatView, orders: ordersView, profile: profileView };
+      a.innerHTML = S.user ? shell(h, (views[h] || dash)()) : `<div class="wrap">${(views[h] || dash)()}</div>`;
+
+      if (h === "dash") loadDashData();
+      if (h === "jobs") loadJobs();
+      if (h === "marketplace") loadProducts();
+      if (h === "orders") loadOrders();
+      if (h === "weather") loadWeather();
+      if (h === "prices") loadCropPrices();
+      if (h === "chat") { loadChat(); setTimeout(renderChatMessages, 200); }
+    }
+
+    render();
+  </script>
+</body>
+</html>

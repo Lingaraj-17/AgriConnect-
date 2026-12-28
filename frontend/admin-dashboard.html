@@ -1,0 +1,318 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="admin.pageTitle">Admin Control Center — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.section-card { background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm); }
+.section-card-title { font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px; }
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar" style="background:#1a1a2e">
+  <div class="sidebar-brand" data-i18n="admin.consoleTitle">🔑 Admin Console</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-label" data-i18n="admin.controlLabel">Platform Control</div>
+    <a href="#" class="sidebar-link active" data-section="dashboard"><i class="fas fa-chart-line"></i> <span data-i18n="admin.navAnalytics">Analytics</span></a>
+    <a href="#" class="sidebar-link" data-section="users"><i class="fas fa-users"></i> <span data-i18n="admin.navUsers">User Directory</span></a>
+    <a href="#" class="sidebar-link" data-section="products"><i class="fas fa-seedling"></i> <span data-i18n="admin.navProducts">Product Catalog</span></a>
+    <div class="sidebar-label" data-i18n="farmer.commLabel">Communication</div>
+    <a href="chat.html" class="sidebar-link"><i class="fas fa-comment-dots"></i> 💬 AgriChat <span id="chat-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:4px;display:none">0</span></a>
+    <div class="sidebar-label" data-i18n="farmer.navLabel">Navigation</div>
+    <a href="index.html" class="sidebar-link"><i class="fas fa-home"></i> <span data-i18n="common.viewMarketplace">View Marketplace</span></a>
+    <a href="#" class="sidebar-link" id="admin-logout"><i class="fas fa-sign-out-alt"></i> <span data-i18n="common.signOut">Sign Out</span></a>
+  </nav>
+</aside>
+
+<main class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="dashboard-title" id="page-title" data-i18n="admin.topbarTitle">📊 Platform Management</div>
+    <div class="topbar-search" id="nav-search-container"></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:14px;color:var(--text-muted)"><span data-i18n="admin.labelPrefix">Admin:</span> <strong id="admin-name">SuperAdmin</strong></span>
+      <div style="width:38px;height:38px;border-radius:50%;background:#C62828;color:white;display:flex;align-items:center;justify-content:center;font-weight:700">A</div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- DASHBOARD -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon green">👥</div><div class="stat-info"><div class="num" id="s-users">-</div><div class="label" data-i18n="admin.statUsers">Total Registered Users</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">🌾</div><div class="stat-info"><div class="num" id="s-products">-</div><div class="label" data-i18n="admin.statProducts">Live Produce Listings</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">👨‍🌾</div><div class="stat-info"><div class="num" id="s-workers">-</div><div class="label" data-i18n="admin.statWorkers">Active Farm Workers</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">📦</div><div class="stat-info"><div class="num" id="s-orders">-</div><div class="label" data-i18n="admin.statOrders">Trade Transactions</div></div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon green">🌾</div><div class="stat-info"><div class="num" id="s-farmers">-</div><div class="label" data-i18n="admin.statFarmers">Farmers Onboarded</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">👨‍🌾</div><div class="stat-info"><div class="num" id="s-workers2">-</div><div class="label" data-i18n="admin.statWorkers2">Workers Onboarded</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🛒</div><div class="stat-info"><div class="num" id="s-consumers">-</div><div class="label" data-i18n="admin.statConsumers">Consumers &amp; Producers</div></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="admin.recentUsersTitle">👥 Recently Registered Users</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="admin.thName">Name</th><th data-i18n="admin.thPhone">Phone</th><th data-i18n="admin.thRole">Role</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="admin.thToggle">Toggle</th></tr></thead>
+            <tbody id="recent-users-body"><tr><td colspan="5" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS DIRECTORY -->
+    <div id="section-users" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="loadUsers()" data-i18n="admin.allUsers">All Users</button>
+        <button class="btn btn-outline btn-sm" onclick="loadUsers('farmer')">🌾 <span data-i18n="common.farmers">Farmers</span></button>
+        <button class="btn btn-outline btn-sm" onclick="loadUsers('worker')">👨‍🌾 <span data-i18n="common.workers">Workers</span></button>
+        <button class="btn btn-outline btn-sm" onclick="loadUsers('consumer')">🛒 <span data-i18n="common.consumers">Consumers</span></button>
+        <button class="btn btn-outline btn-sm" onclick="loadUsers('producer')">🏭 <span data-i18n="common.producers">Producers</span></button>
+      </div>
+
+      <div class="section-card">
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="admin.thName">Name</th><th data-i18n="admin.thRole">Role</th><th data-i18n="admin.thPhone">Phone</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="users-table-body"><tr><td colspan="5" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT CATALOG -->
+    <div id="section-products" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="admin.manageProductsTitle">🌾 Manage All Produce Listings</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="worker.thTitle">Title</th><th data-i18n="farmer.thCategory">Category</th><th data-i18n="farmer.thPriceUnit">Price / Unit</th><th data-i18n="role.farmer">Farmer</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="admin-products-body"><tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+Auth.requireAuth(['admin']);
+
+const _aT = (k) => window.AgriI18n ? AgriI18n.t(k) : k;
+const _aTV = (t, v) => window.AgriI18n ? AgriI18n.translateValue(t, v) : v;
+let _cachedRecentUsers = [];
+let _cachedAdminUsers = [];
+let _cachedAdminProducts = [];
+
+document.getElementById('admin-name').textContent = Auth.name() || _aT('role.admin');
+
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    showSection(link.dataset.section);
+  });
+});
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  const target = document.getElementById('section-' + name);
+  if (target) target.style.display = 'block';
+
+  if (name === 'dashboard') loadAdminStats();
+  if (name === 'users') loadUsers();
+  if (name === 'products') loadAdminProducts();
+}
+
+async function loadAdminStats() {
+  try {
+    const res = await fetch(`${API_BASE}/admin/stats`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    const d = json.data;
+    if (d) {
+      document.getElementById('s-users').textContent    = d.totalUsers;
+      document.getElementById('s-products').textContent = d.totalProducts;
+      document.getElementById('s-workers').textContent  = d.totalWorkers;
+      document.getElementById('s-orders').textContent   = d.totalOrders;
+      document.getElementById('s-farmers').textContent  = d.farmers;
+      document.getElementById('s-workers2').textContent = d.workers;
+      document.getElementById('s-consumers').textContent= d.consumers;
+    }
+    loadRecentUsers();
+  } catch {
+    agriToast(_aT('admin.failedStats'), 'error');
+  }
+}
+
+function renderRecentUsers(users) {
+  document.getElementById('recent-users-body').innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.phone || '-'}</td>
+        <td><span class="badge badge-green">${_aTV('role', u.role)}</span></td>
+        <td><span class="badge ${u.isActive !== false ? 'badge-green' : 'badge-red'}">${u.isActive !== false ? _aT('status.active') : _aT('status.inactive')}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${u._id}', ${u.isActive === false})">
+            ${u.isActive !== false ? `🚫 ${_aT('common.deactivate')}` : `✅ ${_aT('common.activate')}`}
+          </button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;padding:20px">${_aT('admin.noUsers')}</td></tr>`;
+}
+
+async function loadRecentUsers() {
+  try {
+    const res = await fetch(`${API_BASE}/admin/users?limit=5`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedRecentUsers = json.data?.users || [];
+    renderRecentUsers(_cachedRecentUsers);
+  } catch {}
+}
+
+function renderUsersTable(users) {
+  document.getElementById('users-table-body').innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td><span class="badge badge-${u.role === 'admin' ? 'red' : u.role === 'farmer' ? 'green' : u.role === 'worker' ? 'amber' : 'blue'}">${_aTV('role', u.role)}</span></td>
+        <td>${u.phone || '-'}</td>
+        <td><span class="badge ${u.isActive !== false ? 'badge-green' : 'badge-red'}">${u.isActive !== false ? _aT('status.active') : _aT('status.deactivated')}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${u._id}', ${u.isActive === false})">
+            ${u.isActive !== false ? `🚫 ${_aT('common.deactivate')}` : `✅ ${_aT('common.activate')}`}
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="deleteUserPermanently('${u._id}')">🗑</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;padding:25px">${_aT('admin.noUsersFound')}</td></tr>`;
+}
+
+async function loadUsers(role = '') {
+  try {
+    let url = `${API_BASE}/admin/users?limit=50`;
+    if (role) url += `&role=${role}`;
+
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedAdminUsers = json.data?.users || [];
+    renderUsersTable(_cachedAdminUsers);
+  } catch {
+    agriToast(_aT('admin.failedUsers'), 'error');
+  }
+}
+
+async function toggleUserStatus(id, isActive) {
+  try {
+    const res = await fetch(`${API_BASE}/admin/users/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({ isActive }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_aT('admin.userModified'), 'success');
+      loadUsers();
+      loadRecentUsers();
+    }
+  } catch {
+    agriToast(_aT('admin.statusChangeFailed'), 'error');
+  }
+}
+
+async function deleteUserPermanently(id) {
+  if (!confirm(_aT('admin.confirmDeleteUser'))) return;
+  try {
+    const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_aT('admin.userRemoved'), 'success');
+      loadUsers();
+      loadAdminStats();
+    }
+  } catch {
+    agriToast(_aT('admin.userDeleteFailed'), 'error');
+  }
+}
+
+function renderAdminProducts(products) {
+  document.getElementById('admin-products-body').innerHTML = products.map(p => `
+      <tr>
+        <td><strong>${p.title}</strong></td>
+        <td><span class="badge badge-green">${_aTV('category', p.category)}</span></td>
+        <td>₹${p.price.toLocaleString('en-IN')} / ${_aTV('unit', p.unit)}</td>
+        <td>${p.farmer?.name || _aT('role.farmer')}</td>
+        <td><span class="badge badge-green">${p.isAvailable ? _aT('status.active') : _aT('status.inactive')}</span></td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="adminDeleteProduct('${p._id}')">🗑 ${_aT('common.remove')}</button>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;padding:25px">${_aT('admin.noProducts')}</td></tr>`;
+}
+
+async function loadAdminProducts() {
+  try {
+    const res = await fetch(`${API_BASE}/admin/products?limit=50`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedAdminProducts = json.data?.products || [];
+    renderAdminProducts(_cachedAdminProducts);
+  } catch {
+    agriToast(_aT('admin.failedProducts'), 'error');
+  }
+}
+
+async function adminDeleteProduct(id) {
+  if (!confirm(_aT('admin.confirmDeleteProduct'))) return;
+  try {
+    const res = await fetch(`${API_BASE}/admin/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_aT('admin.productRemoved'), 'success');
+      loadAdminProducts();
+      loadAdminStats();
+    }
+  } catch {
+    agriToast(_aT('admin.productDeleteFailed'), 'error');
+  }
+}
+
+document.getElementById('admin-logout').addEventListener('click', () => {
+  Auth.clear();
+  window.location.href = 'login.html';
+});
+
+window.addEventListener('agri:langchange', () => {
+  renderRecentUsers(_cachedRecentUsers);
+  renderUsersTable(_cachedAdminUsers);
+  renderAdminProducts(_cachedAdminProducts);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadAdminStats();
+});
+</script>
+</body>
+</html>
+

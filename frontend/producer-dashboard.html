@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-i18n="producer.pageTitle">Producer Dashboard — AgriConnect</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+.section-card { background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;margin-bottom:24px;box-shadow:var(--shadow-sm); }
+.section-card-title { font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.btn-producer { background:#6A1B9A;color:#fff; }
+.btn-producer:hover { background:#4A148C; }
+.badge-purple { background:#F3E5F5;color:#6A1B9A; }
+.notif-bell-btn {
+  position:relative;border:1px solid var(--border);background:#FAF5FF;color:#6A1B9A;
+  width:38px;height:38px;border-radius:50%;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;font-size:15px;flex-shrink:0;
+}
+.notif-bell-btn:hover { background:#F3E5F5; }
+.notif-badge-dot {
+  position:absolute;top:-4px;right:-4px;background:#e53935;color:#fff;
+  border-radius:10px;font-size:10px;font-weight:700;padding:1px 5px;display:none;
+}
+.notif-item {
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border:1px solid var(--border);border-radius:12px;margin-bottom:10px;
+  background:#FAFDF9;flex-wrap:wrap;
+}
+.notif-item.order { border-left:4px solid #6A1B9A; }
+.notif-item.delivery { border-left:4px solid #FF8F00; }
+.notif-item.message { border-left:4px solid #1565C0; }
+.notif-icon { font-size:22px;width:36px;text-align:center;flex-shrink:0; }
+.notif-body { flex:1;min-width:180px;font-size:14px;font-weight:500; }
+.notif-time { font-size:11px;color:var(--text-muted);margin-top:2px; }
+.action-group { display:flex;gap:6px;flex-wrap:wrap;align-items:center; }
+.producer-form-grid { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+.producer-cta-grid { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+@media (max-width:720px) {
+  .producer-form-grid, .producer-cta-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard-layout">
+<aside class="sidebar" style="background:#4A148C">
+  <div class="sidebar-brand" data-i18n="producer.portalTitle">🏭 Producer Portal</div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-label" data-i18n="producer.bulkLabel">Product Sales</div>
+    <a href="#" class="sidebar-link active" data-section="dashboard"><i class="fas fa-th-large"></i> <span data-i18n="farmer.navDashboard">Dashboard</span></a>
+    <a href="#" class="sidebar-link" data-section="products"><i class="fas fa-seedling"></i> <span data-i18n="producer.navProducts">Product List</span></a>
+    <a href="#" class="sidebar-link" data-section="add-product"><i class="fas fa-plus-circle"></i> <span data-i18n="producer.navAddProduct">+ Add Product</span></a>
+    <a href="#" class="sidebar-link" data-section="orders"><i class="fas fa-shopping-bag"></i> <span data-i18n="producer.navOrders">Consumer Orders</span> <span id="orders-badge" style="background:#FF8F00;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="#" class="sidebar-link" data-section="delivery"><i class="fas fa-truck"></i> <span data-i18n="producer.navDelivery">Manage Delivery</span></a>
+    <a href="#" class="sidebar-link" data-section="reports"><i class="fas fa-chart-bar"></i> <span data-i18n="producer.navReports">Sales Reports</span></a>
+    <div class="sidebar-label" data-i18n="farmer.commLabel">Communication</div>
+    <a href="#" class="sidebar-link" data-section="notifications"><i class="fas fa-bell"></i> <span data-i18n="producer.navNotifications">Notifications</span> <span id="notif-sidebar-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="chat.html" class="sidebar-link"><i class="fas fa-comment-dots"></i> 💬 AgriChat <span id="chat-badge" style="background:#e53935;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:auto;display:none">0</span></a>
+    <a href="map.html" class="sidebar-link"><i class="fas fa-map-marked-alt"></i> <span data-i18n="farmer.navMap">Live Google Map</span></a>
+    <div class="sidebar-label" data-i18n="producer.companyLabel">Company</div>
+    <a href="#" class="sidebar-link" data-section="profile"><i class="fas fa-building"></i> <span data-i18n="producer.navProfile">Company Profile</span></a>
+    <div class="sidebar-label" data-i18n="farmer.navLabel">Navigation</div>
+    <a href="index.html" class="sidebar-link"><i class="fas fa-home"></i> <span data-i18n="common.viewMarketplace">View Marketplace</span></a>
+    <a href="#" class="sidebar-link" id="producer-logout"><i class="fas fa-sign-out-alt"></i> <span data-i18n="common.signOut">Sign Out</span></a>
+  </nav>
+</aside>
+
+<main class="dashboard-main">
+  <div class="dashboard-topbar">
+    <div class="dashboard-title" id="page-title" data-i18n="producer.titleDashboard">🏭 Producer Dashboard</div>
+    <div class="topbar-search" id="nav-search-container"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <button type="button" class="notif-bell-btn" id="notif-bell-btn" onclick="activateSection('notifications')" data-i18n-title="producer.navNotifications" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-badge-dot" id="notif-top-badge">0</span>
+      </button>
+      <span style="font-size:13px;color:var(--text-muted);white-space:nowrap"><span data-i18n="producer.labelPrefix">Producer:</span> <strong id="user-name">Producer</strong></span>
+      <div style="width:36px;height:36px;border-radius:50%;background:#6A1B9A;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0" id="user-avatar">P</div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <!-- OVERVIEW -->
+    <div id="section-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon purple">🌾</div><div class="stat-info"><div class="num" id="stat-products">0</div><div class="label" data-i18n="producer.statProducts">Listed Products</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="num" id="stat-pending-orders">0</div><div class="label" data-i18n="producer.statPending">Pending Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="num" id="stat-delivered-orders">0</div><div class="label" data-i18n="producer.statDelivered">Completed Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">💰</div><div class="stat-info"><div class="num" id="stat-total-sales">₹0</div><div class="label" data-i18n="producer.statProcured">Total Sales</div></div></div>
+      </div>
+
+      <!-- Product List Summary -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.myProductsTitle">🌾 My Product List</span>
+          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" onclick="activateSection('products')" data-i18n="producer.navProducts">Product List</button>
+            <button type="button" class="btn btn-producer btn-sm" onclick="activateSection('add-product')" data-i18n="producer.addProductBtn">+ Add New Product</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thProduct">Product</th><th data-i18n="farmer.thCategory">Category</th><th data-i18n="farmer.thPriceUnit">Price / Unit</th><th data-i18n="farmer.thAvailQty">Available Qty</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="producer-products-summary-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="farmer.loadingListings">Loading listings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Consumer Orders -->
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.recentTitle">📦 Recent Consumer Orders</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="activateSection('orders')" data-i18n="producer.navOrders">Consumer Orders</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="consumer.thOrderNum">Order #</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="farmer.thBuyer">Buyer</th><th data-i18n="farmer.thQuantity">Quantity</th><th data-i18n="farmer.thTotalAmount">Total Amount</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="producer-orders-summary-body">
+              <tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="producer.loadingOrders">Loading consumer orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="producer-cta-grid">
+        <div class="section-card" style="text-align:center;padding:30px">
+          <div style="font-size:44px;margin-bottom:10px">🌾</div>
+          <h3 style="font-size:18px;font-weight:700" data-i18n="producer.ctaBulkTitle">Sell Products Directly to Consumers</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px" data-i18n="producer.ctaBulkDesc">List fresh grains, fruits, vegetables, and nuts with live stock &amp; pricing straight on the marketplace.</p>
+          <button type="button" class="btn btn-producer btn-sm" onclick="activateSection('add-product')" data-i18n="producer.ctaBulkBtn">+ Add Product →</button>
+        </div>
+        <div class="section-card" style="text-align:center;padding:30px">
+          <div style="font-size:44px;margin-bottom:10px">🗺️</div>
+          <h3 style="font-size:18px;font-weight:700" data-i18n="producer.ctaMapTitle">Connect with Farmers &amp; Consumers</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin:8px 0 16px" data-i18n="producer.ctaMapDesc">Locate nearby farms and consumers across districts and message them directly via AgriChat.</p>
+          <a href="map.html" class="btn btn-accent btn-sm" data-i18n="producer.ctaMapBtn">Open Live Map →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT LIST (MANAGE PRODUCTS) -->
+    <div id="section-products" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.manageProductsTitle">🌾 Manage Listed Products</span>
+          <button type="button" class="btn btn-producer btn-sm" style="margin-left:auto" onclick="activateSection('add-product')" data-i18n="producer.addProductBtn">+ Add New Product</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thProduct">Product</th><th data-i18n="farmer.thCategory">Category</th><th data-i18n="farmer.thPriceUnit">Price / Unit</th><th data-i18n="farmer.thStock">Stock</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="producer-all-products-body">
+              <tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="farmer.loadingListings">Loading listings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD PRODUCT -->
+    <div id="section-add-product" style="display:none">
+      <div class="section-card" style="max-width:660px">
+        <div class="section-card-title" data-i18n="farmer.listProduceTitle">➕ List Produce for Sale</div>
+        <form id="producer-add-form">
+          <div class="producer-form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodName">Produce Name *</label>
+              <input class="form-input" id="prod-title" data-i18n-placeholder="farmer.prodNamePh" placeholder="e.g. Sharbati Wheat" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodCat">Category *</label>
+              <select class="form-input" id="prod-cat" required>
+                <option value="crops">🌾 Crops &amp; Grains</option>
+                <option value="fruits">🍎 Fresh Fruits</option>
+                <option value="vegetables">🥦 Fresh Vegetables</option>
+                <option value="nuts">🥜 Nuts &amp; Seeds</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodPrice">Price (₹) *</label>
+              <input type="number" class="form-input" id="prod-price" min="1" step="any" placeholder="2400" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodUnit">Unit *</label>
+              <select class="form-input" id="prod-unit" required>
+                <option value="quintal">Per Quintal (100 kg)</option>
+                <option value="kg">Per kg</option>
+                <option value="dozen">Per Dozen</option>
+                <option value="piece">Per Piece</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodQty">Available Quantity *</label>
+              <input type="number" class="form-input" id="prod-qty" min="0" placeholder="100" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="farmer.prodCity">Farm Location (City)</label>
+              <input class="form-input" id="prod-city" data-i18n-placeholder="farmer.prodCityPh" placeholder="e.g. Pune, Nashik" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="farmer.prodDesc">Description &amp; Harvest Quality</label>
+            <textarea class="form-input" id="prod-desc" rows="3" data-i18n-placeholder="farmer.prodDescPh" placeholder="Describe variety, pesticide status, harvesting date..."></textarea>
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:18px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="prod-organic" style="accent-color:#6A1B9A;width:16px;height:16px" />
+              <span data-i18n="farmer.prodOrganic">Certified Organic / Chemical Free</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="prod-available" checked style="accent-color:#6A1B9A;width:16px;height:16px" />
+              <span data-i18n="producer.productAvailableCheck">Available for Sale to Consumers</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-producer" style="width:100%" data-i18n="farmer.publishBtn">🌾 Publish Produce Listing</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- CONSUMER ORDERS (ACCEPT / REJECT / TRACK) -->
+    <div id="section-orders" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="producer.allOrdersTitle">📦 Manage Consumer Orders</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="consumer.thOrderNum">Order #</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="farmer.thBuyer">Buyer</th><th data-i18n="farmer.thQuantity">Quantity</th><th data-i18n="farmer.thTotalAmount">Total Amount</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="producer-all-orders-body">
+              <tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="producer.loadingOrders">Loading consumer orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE DELIVERY -->
+    <div id="section-delivery" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="producer.deliveryTitle">🚚 Delivery Coordination</div>
+        <p style="font-size:13px;color:var(--text-muted);margin:-10px 0 18px" data-i18n="producer.deliverySub">Coordinate transport, tracking IDs, and delivery status for accepted consumer orders.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="consumer.thOrderNum">Order #</th><th data-i18n="farmer.thProduce">Produce</th><th data-i18n="farmer.thBuyer">Buyer</th><th data-i18n="producer.thDeliveryAddress">Delivery Address</th><th data-i18n="producer.thDeliveryInfo">Delivery Details</th><th data-i18n="farmer.thStatus">Status</th><th data-i18n="farmer.thActions">Actions</th></tr></thead>
+            <tbody id="producer-delivery-body">
+              <tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES REPORTS -->
+    <div id="section-reports" style="display:none">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon purple">💰</div><div class="stat-info"><div class="num" id="rep-total-sales">₹0</div><div class="label" data-i18n="producer.statProcured">Total Sales</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-info"><div class="num" id="rep-completed-sales">₹0</div><div class="label" data-i18n="producer.statCompletedSales">Completed Revenue</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">📦</div><div class="stat-info"><div class="num" id="rep-completed-orders">0</div><div class="label" data-i18n="producer.statDelivered">Completed Orders</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber">📊</div><div class="stat-info"><div class="num" id="rep-units-sold">0</div><div class="label" data-i18n="producer.statUnitsSold">Units Sold</div></div></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon amber">⏳</div><div class="stat-info"><div class="num" id="rep-pending">0</div><div class="label" data-i18n="status.pending">Pending</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">👍</div><div class="stat-info"><div class="num" id="rep-confirmed">0</div><div class="label" data-i18n="status.confirmed">Confirmed</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">🚚</div><div class="stat-info"><div class="num" id="rep-delivery">0</div><div class="label" data-i18n="producer.statInDelivery">Out for Delivery</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🚫</div><div class="stat-info"><div class="num" id="rep-rejected">0</div><div class="label" data-i18n="producer.statRejected">Rejected / Cancelled</div></div></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-title" data-i18n="producer.reportsByProduct">🌾 Sales Breakdown by Product</div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th data-i18n="farmer.thProduct">Product</th><th data-i18n="producer.thOrdersCount">Orders</th><th data-i18n="producer.thCompletedCount">Completed</th><th data-i18n="producer.thUnitsSold">Units Sold</th><th data-i18n="producer.thRevenue">Revenue</th></tr></thead>
+            <tbody id="producer-report-body">
+              <tr><td colspan="5" style="text-align:center;padding:25px;color:var(--text-muted)" data-i18n="common.loading">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="section-notifications" style="display:none">
+      <div class="section-card">
+        <div class="section-card-title">
+          <span data-i18n="producer.notifTitle">🔔 Orders &amp; Message Notifications</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto" onclick="refreshAllProducerData()"><i class="fas fa-sync-alt"></i> <span data-i18n="producer.notifRefresh">Refresh</span></button>
+        </div>
+        <div id="producer-notifications-list"></div>
+      </div>
+    </div>
+
+    <!-- COMPANY PROFILE -->
+    <div id="section-profile" style="display:none">
+      <div class="section-card" style="max-width:520px">
+        <div class="section-card-title" data-i18n="producer.profileCardTitle">🏢 Producer &amp; Company Profile</div>
+        <form id="producer-profile-form">
+          <div class="form-group"><label class="form-label" data-i18n="producer.contactName">Contact Name</label><input class="form-input" id="pp-name" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="producer.companyName">Company / Agro Business Name</label><input class="form-input" id="pp-company" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="producer.phoneNumber">Phone Number</label><input class="form-input" id="pp-phone" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profCity">District / City</label><input class="form-input" id="pp-city" /></div>
+          <div class="form-group"><label class="form-label" data-i18n="farmer.profState">State</label><input class="form-input" id="pp-state" /></div>
+          <button type="submit" class="btn btn-producer" data-i18n="common.saveChanges">Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal-overlay" id="edit-product-modal">
+  <div class="modal-card" style="max-width:540px">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="producer.editModalTitle">✏️ Update Product Details</div>
+      <button type="button" class="modal-close" onclick="closeModal('edit-product-modal')">✕</button>
+    </div>
+    <form id="producer-edit-form">
+      <input type="hidden" id="edit-prod-id" />
+      <div class="producer-form-grid">
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodName">Produce Name *</label>
+          <input class="form-input" id="edit-prod-title" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodCat">Category *</label>
+          <select class="form-input" id="edit-prod-cat" required>
+            <option value="crops">🌾 Crops &amp; Grains</option>
+            <option value="fruits">🍎 Fresh Fruits</option>
+            <option value="vegetables">🥦 Fresh Vegetables</option>
+            <option value="nuts">🥜 Nuts &amp; Seeds</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodPrice">Price (₹) *</label>
+          <input type="number" class="form-input" id="edit-prod-price" min="1" step="any" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodUnit">Unit *</label>
+          <select class="form-input" id="edit-prod-unit" required>
+            <option value="quintal">Per Quintal (100 kg)</option>
+            <option value="kg">Per kg</option>
+            <option value="dozen">Per Dozen</option>
+            <option value="piece">Per Piece</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodQty">Available Quantity *</label>
+          <input type="number" class="form-input" id="edit-prod-qty" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="farmer.prodCity">Farm Location (City)</label>
+          <input class="form-input" id="edit-prod-city" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="farmer.prodDesc">Description &amp; Harvest Quality</label>
+        <textarea class="form-input" id="edit-prod-desc" rows="2"></textarea>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="edit-prod-organic" style="accent-color:#6A1B9A;width:16px;height:16px" />
+          <span data-i18n="farmer.prodOrganic">Certified Organic / Chemical Free</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="edit-prod-available" style="accent-color:#6A1B9A;width:16px;height:16px" />
+          <span data-i18n="producer.productAvailableCheck">Available for Sale to Consumers</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-producer" style="width:100%" data-i18n="producer.saveProductBtn">Save Product Changes</button>
+    </form>
+  </div>
+</div>
+
+<!-- DELIVERY COORDINATION MODAL -->
+<div class="modal-overlay" id="delivery-modal">
+  <div class="modal-card" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title" data-i18n="producer.deliveryModalTitle">🚚 Update Delivery Details</div>
+      <button type="button" class="modal-close" onclick="closeModal('delivery-modal')">✕</button>
+    </div>
+    <form id="delivery-update-form">
+      <input type="hidden" id="del-order-id" />
+      <div style="font-size:14px;font-weight:700;color:#6A1B9A;margin-bottom:14px" id="del-order-summary"></div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="producer.deliveryStatusLabel">Delivery Status</label>
+        <select class="form-input" id="del-status">
+          <option value="confirmed">Confirmed</option>
+          <option value="out_for_delivery">Out for Delivery</option>
+          <option value="delivered">Delivered</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="producer.deliveryPartnerLabel">Delivery Partner / Driver</label>
+        <input class="form-input" id="del-partner" data-i18n-placeholder="producer.deliveryPartnerPh" placeholder="e.g. Kisan Transport / Ramesh" />
+      </div>
+      <div class="producer-form-grid">
+        <div class="form-group">
+          <label class="form-label" data-i18n="producer.deliveryDateLabel">Expected Delivery Date</label>
+          <input type="date" class="form-input" id="del-date" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="producer.trackingIdLabel">Tracking / Vehicle Number</label>
+          <input class="form-input" id="del-tracking" data-i18n-placeholder="producer.trackingIdPh" placeholder="e.g. KA-18-AB-1234" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="producer.deliveryNotesLabel">Delivery Notes</label>
+        <textarea class="form-input" id="del-notes" rows="2" data-i18n-placeholder="producer.deliveryNotesPh" placeholder="Pickup slot, packaging details, contact note..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-producer" style="width:100%" data-i18n="producer.saveDeliveryBtn">Save Delivery Update</button>
+    </form>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/search.js"></script>
+<script src="js/app.js"></script>
+<script>
+Auth.requireAuth(['producer']);
+
+const _pT = (k, v) => window.AgriI18n ? AgriI18n.t(k, v) : k;
+const _pTV = (t, v) => window.AgriI18n ? AgriI18n.translateValue(t, v) : v;
+const ALL_SECTIONS = ['dashboard', 'products', 'add-product', 'orders', 'delivery', 'reports', 'notifications', 'profile'];
+
+let _pSection = 'dashboard';
+let _cachedProducts = [];
+let _cachedOrders = [];
+let _cachedReport = null;
+let _cachedUnreadConvs = [];
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+function statusBadgeClass(status) {
+  if (status === 'delivered') return 'badge-green';
+  if (status === 'pending') return 'badge-amber';
+  if (status === 'rejected' || status === 'cancelled') return 'badge-red';
+  if (status === 'out_for_delivery') return 'badge-purple';
+  return 'badge-blue';
+}
+
+function updateSelectOptions() {
+  if (!window.AgriI18n) return;
+  ['prod-cat', 'edit-prod-cat'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const map = {
+      crops: `🌾 ${_pT('cat.crops')}`,
+      fruits: `🍎 ${_pT('cat.fruits')}`,
+      vegetables: `🥦 ${_pT('cat.vegetablesFull')}`,
+      nuts: `🥜 ${_pT('cat.nutsSeeds')}`,
+    };
+    Array.from(sel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+  });
+  ['prod-unit', 'edit-prod-unit'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const map = {
+      quintal: _pT('unit.quintalOpt'),
+      kg: _pT('unit.kgOpt'),
+      dozen: _pT('unit.dozenOpt'),
+      piece: _pT('unit.pieceOpt'),
+    };
+    Array.from(sel.options).forEach(opt => { if (map[opt.value]) opt.textContent = map[opt.value]; });
+  });
+  const delSel = document.getElementById('del-status');
+  if (delSel) {
+    Array.from(delSel.options).forEach(opt => { opt.textContent = _pTV('status', opt.value); });
+  }
+}
+
+function updateProducerPageTitle(sec) {
+  const titles = {
+    dashboard: _pT('producer.titleDashboard'),
+    products: _pT('producer.titleProducts'),
+    'add-product': _pT('producer.titleAdd'),
+    orders: _pT('producer.titleOrders'),
+    delivery: _pT('producer.titleDelivery'),
+    reports: _pT('producer.titleReports'),
+    notifications: _pT('producer.titleNotifications'),
+    profile: _pT('producer.titleProfile'),
+  };
+  document.getElementById('page-title').textContent = titles[sec] || _pT('producer.titleDashboard');
+}
+
+function activateSection(sec) {
+  _pSection = sec;
+  ALL_SECTIONS.forEach(s => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.style.display = s === sec ? 'block' : 'none';
+  });
+  document.querySelectorAll('.sidebar-link[data-section]').forEach(l => {
+    l.classList.toggle('active', l.dataset.section === sec);
+  });
+  updateProducerPageTitle(sec);
+
+  if (sec === 'dashboard') {
+    loadProducerProducts();
+    loadProducerOrders();
+    loadSalesReport();
+  } else if (sec === 'products') {
+    loadProducerProducts();
+  } else if (sec === 'orders' || sec === 'delivery') {
+    loadProducerOrders();
+  } else if (sec === 'reports') {
+    loadSalesReport();
+  } else if (sec === 'notifications') {
+    loadProducerOrders();
+    loadUnreadConversations();
+  } else if (sec === 'profile') {
+    loadProducerProfile();
+  }
+}
+
+document.querySelectorAll('.sidebar-link[data-section]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    activateSection(link.dataset.section);
+  });
+});
+
+document.getElementById('user-name').textContent = Auth.name() || _pT('role.producer');
+document.getElementById('user-avatar').textContent = (Auth.name() || 'P')[0].toUpperCase();
+
+// ── Products (List, Add, Edit, Toggle Availability, Delete) ──
+function renderProducerProducts(products) {
+  document.getElementById('stat-products').textContent = products.length;
+
+  const rows = products.map(p => `
+      <tr>
+        <td><strong>${escHtml(p.title)}</strong>${p.isOrganic ? ` <span class="badge badge-green">🌱 ${_pT('common.organic')}</span>` : ''}</td>
+        <td><span class="badge badge-purple">${escHtml(_pTV('category', p.category))}</span></td>
+        <td>₹${Number(p.price || 0).toLocaleString('en-IN')} / ${escHtml(_pTV('unit', p.unit))}</td>
+        <td>${p.quantity}</td>
+        <td><span class="badge ${p.isAvailable ? 'badge-green' : 'badge-red'}">${p.isAvailable ? _pT('status.available') : _pT('status.inactive')}</span></td>
+        <td>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline btn-sm" data-edit-prod="${escHtml(p._id)}">✏️ ${_pT('producer.editProductBtn')}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-toggle-prod="${escHtml(p._id)}" data-next-avail="${p.isAvailable ? 'false' : 'true'}">${p.isAvailable ? _pT('producer.markUnavailable') : _pT('producer.markAvailable')}</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-prod="${escHtml(p._id)}">🗑 ${_pT('common.delete')}</button>
+          </div>
+        </td>
+      </tr>
+    `).join('') || `<tr><td colspan="6" style="text-align:center;padding:25px;color:var(--text-muted)">${_pT('producer.noProducts')}</td></tr>`;
+
+  ['producer-products-summary-body', 'producer-all-products-body'].forEach(id => {
+    const tbody = document.getElementById(id);
+    if (!tbody) return;
+    tbody.innerHTML = rows;
+    tbody.querySelectorAll('[data-edit-prod]').forEach(btn => {
+      btn.addEventListener('click', () => openEditProductModal(btn.dataset.editProd));
+    });
+    tbody.querySelectorAll('[data-toggle-prod]').forEach(btn => {
+      btn.addEventListener('click', () => toggleProductAvailability(btn.dataset.toggleProd, btn.dataset.nextAvail === 'true'));
+    });
+    tbody.querySelectorAll('[data-del-prod]').forEach(btn => {
+      btn.addEventListener('click', () => deleteProducerProduct(btn.dataset.delProd));
+    });
+  });
+}
+
+async function loadProducerProducts() {
+  try {
+    const res = await fetch(`${API_BASE}/products/my-products`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedProducts = json.data || [];
+    renderProducerProducts(_cachedProducts);
+  } catch {
+    agriToast(_pT('farmer.failedLoadListings'), 'error');
+  }
+}
+
+document.getElementById('producer-add-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    title: document.getElementById('prod-title').value,
+    category: document.getElementById('prod-cat').value,
+    price: document.getElementById('prod-price').value,
+    unit: document.getElementById('prod-unit').value,
+    quantity: document.getElementById('prod-qty').value,
+    city: document.getElementById('prod-city').value,
+    description: document.getElementById('prod-desc').value,
+    isOrganic: document.getElementById('prod-organic').checked,
+    isAvailable: document.getElementById('prod-available').checked,
+  };
+
+  try {
+    const res = await fetch(`${API_BASE}/products`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_pT('farmer.listSuccess'), 'success');
+      e.target.reset();
+      document.getElementById('prod-available').checked = true;
+      activateSection('products');
+    } else {
+      agriToast(json.message || _pT('farmer.listFailed'), 'error');
+    }
+  } catch {
+    agriToast(_pT('farmer.listError'), 'error');
+  }
+});
+
+function openEditProductModal(id) {
+  const prod = _cachedProducts.find(p => p._id === id);
+  if (!prod) return;
+  document.getElementById('edit-prod-id').value = prod._id;
+  document.getElementById('edit-prod-title').value = prod.title || '';
+  document.getElementById('edit-prod-cat').value = prod.category || 'crops';
+  document.getElementById('edit-prod-price').value = prod.price ?? '';
+  document.getElementById('edit-prod-unit').value = prod.unit || 'kg';
+  document.getElementById('edit-prod-qty').value = prod.quantity ?? 0;
+  document.getElementById('edit-prod-city').value = prod.location?.city || '';
+  document.getElementById('edit-prod-desc').value = prod.description || '';
+  document.getElementById('edit-prod-organic').checked = Boolean(prod.isOrganic);
+  document.getElementById('edit-prod-available').checked = prod.isAvailable !== false;
+  document.getElementById('edit-product-modal').classList.add('open');
+}
+
+document.getElementById('producer-edit-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('edit-prod-id').value;
+  const payload = {
+    title: document.getElementById('edit-prod-title').value,
+    category: document.getElementById('edit-prod-cat').value,
+    price: Number(document.getElementById('edit-prod-price').value),
+    unit: document.getElementById('edit-prod-unit').value,
+    quantity: Number(document.getElementById('edit-prod-qty').value),
+    city: document.getElementById('edit-prod-city').value,
+    description: document.getElementById('edit-prod-desc').value,
+    isOrganic: document.getElementById('edit-prod-organic').checked,
+    isAvailable: document.getElementById('edit-prod-available').checked,
+  };
+  try {
+    const res = await fetch(`${API_BASE}/products/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      closeModal('edit-product-modal');
+      agriToast(_pT('producer.productUpdated'), 'success');
+      loadProducerProducts();
+    } else {
+      agriToast(json.message || _pT('producer.productUpdateFailed'), 'error');
+    }
+  } catch {
+    agriToast(_pT('producer.productUpdateFailed'), 'error');
+  }
+});
+
+async function toggleProductAvailability(id, isAvailable) {
+  try {
+    const res = await fetch(`${API_BASE}/products/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({ isAvailable }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_pT('producer.productUpdated'), 'success');
+      loadProducerProducts();
+    }
+  } catch {
+    agriToast(_pT('producer.productUpdateFailed'), 'error');
+  }
+}
+
+async function deleteProducerProduct(id) {
+  if (!confirm(_pT('farmer.confirmDelete'))) return;
+  try {
+    const res = await fetch(`${API_BASE}/products/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_pT('farmer.deleted'), 'success');
+      loadProducerProducts();
+    }
+  } catch {
+    agriToast(_pT('farmer.deleteFailed'), 'error');
+  }
+}
+
+// ── Orders (Accept, Reject, Track, Delivery) ──
+function renderProducerOrders(orders) {
+  const pendingCount = orders.filter(o => o.status === 'pending').length;
+  const completedCount = orders.filter(o => o.status === 'delivered').length;
+  const totalSales = orders
+    .filter(o => o.status !== 'rejected' && o.status !== 'cancelled')
+    .reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+
+  document.getElementById('stat-pending-orders').textContent = pendingCount;
+  document.getElementById('stat-delivered-orders').textContent = completedCount;
+  document.getElementById('stat-total-sales').textContent = `₹${totalSales.toLocaleString('en-IN')}`;
+
+  const ordersBadge = document.getElementById('orders-badge');
+  if (ordersBadge) {
+    ordersBadge.textContent = pendingCount;
+    ordersBadge.style.display = pendingCount > 0 ? 'inline' : 'none';
+  }
+
+  const orderRows = (subset) => subset.map(o => {
+    const buyerId = o.buyer?._id || o.buyer || '';
+    const buyerName = o.buyerName || o.buyer?.name || _pT('role.consumer');
+    const st = o.status || 'pending';
+    return `
+      <tr>
+        <td><code>#${escHtml(String(o._id || '').slice(-6))}</code></td>
+        <td><strong>${escHtml(o.productTitle || o.product?.title || _pT('farmer.thProduce'))}</strong></td>
+        <td>${escHtml(buyerName)}</td>
+        <td>${o.quantity} ${escHtml(_pTV('unit', o.unit || 'kg'))}</td>
+        <td><strong>₹${(Number(o.totalPrice) || 0).toLocaleString('en-IN')}</strong></td>
+        <td><span class="badge ${statusBadgeClass(st)}">${escHtml(_pTV('status', st))}</span></td>
+        <td>
+          <div class="action-group">
+            ${st === 'pending' ? `
+              <button type="button" class="btn btn-primary btn-sm" data-order-status="${escHtml(o._id)}" data-status="confirmed">✅ ${_pT('producer.acceptBtn')}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-order-status="${escHtml(o._id)}" data-status="rejected">✖ ${_pT('producer.rejectBtn')}</button>
+            ` : `
+              <select class="form-input" style="padding:4px 8px;font-size:12px;width:145px" data-order-select="${escHtml(o._id)}">
+                ${['pending','confirmed','out_for_delivery','delivered','rejected','cancelled'].map(opt =>
+                  `<option value="${opt}" ${st === opt ? 'selected' : ''}>${escHtml(_pTV('status', opt))}</option>`
+                ).join('')}
+              </select>
+            `}
+            ${buyerId ? `<a href="chat.html?chatWith=${encodeURIComponent(buyerId)}" class="btn btn-outline btn-sm">💬 ${_pT('producer.msgBuyerBtn')}</a>` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)">${_pT('producer.noOrders')}</td></tr>`;
+
+  [
+    { id: 'producer-orders-summary-body', list: orders.slice(0, 5) },
+    { id: 'producer-all-orders-body', list: orders },
+  ].forEach(({ id, list }) => {
+    const tbody = document.getElementById(id);
+    if (!tbody) return;
+    tbody.innerHTML = orderRows(list);
+    tbody.querySelectorAll('[data-order-status]').forEach(btn => {
+      btn.addEventListener('click', () => updateOrder(btn.dataset.orderStatus, { status: btn.dataset.status }));
+    });
+    tbody.querySelectorAll('[data-order-select]').forEach(sel => {
+      sel.addEventListener('change', () => updateOrder(sel.dataset.orderSelect, { status: sel.value }));
+    });
+  });
+
+  renderDeliverySection(orders);
+  renderNotifications();
+}
+
+function renderDeliverySection(orders) {
+  const deliveryOrders = orders.filter(o => ['confirmed', 'out_for_delivery', 'delivered'].includes(o.status));
+  const tbody = document.getElementById('producer-delivery-body');
+  if (!tbody) return;
+
+  tbody.innerHTML = deliveryOrders.map(o => {
+    const buyerName = o.buyerName || o.buyer?.name || _pT('role.consumer');
+    const infoParts = [];
+    if (o.deliveryPartner) infoParts.push(`<strong>${escHtml(o.deliveryPartner)}</strong>`);
+    if (o.trackingId) infoParts.push(`<code>${escHtml(o.trackingId)}</code>`);
+    if (o.deliveryDate) infoParts.push(escHtml(o.deliveryDate));
+    if (o.deliveryNotes) infoParts.push(`<span style="color:var(--text-muted)">${escHtml(o.deliveryNotes)}</span>`);
+    const infoHtml = infoParts.length > 0 ? infoParts.join('<br>') : `<span style="color:var(--text-muted)">${_pT('producer.deliveryNotSet')}</span>`;
+    return `
+      <tr>
+        <td><code>#${escHtml(String(o._id || '').slice(-6))}</code></td>
+        <td><strong>${escHtml(o.productTitle || o.product?.title || _pT('farmer.thProduce'))}</strong><br><small style="color:var(--text-muted)">${o.quantity} ${escHtml(_pTV('unit', o.unit || 'kg'))}</small></td>
+        <td>${escHtml(buyerName)}</td>
+        <td style="max-width:200px;font-size:13px">${escHtml(o.deliveryAddress || '-')}</td>
+        <td style="font-size:12px">${infoHtml}</td>
+        <td><span class="badge ${statusBadgeClass(o.status)}">${escHtml(_pTV('status', o.status))}</span></td>
+        <td>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline btn-sm" data-open-del="${escHtml(o._id)}">🚚 ${_pT('producer.dispatchBtn')}</button>
+            ${o.status !== 'delivered' ? `<button type="button" class="btn btn-primary btn-sm" data-mark-delivered="${escHtml(o._id)}">✅ ${_pT('producer.markDeliveredBtn')}</button>` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="7" style="text-align:center;padding:25px;color:var(--text-muted)">${_pT('producer.noDeliveries')}</td></tr>`;
+
+  tbody.querySelectorAll('[data-open-del]').forEach(btn => {
+    btn.addEventListener('click', () => openDeliveryModal(btn.dataset.openDel));
+  });
+  tbody.querySelectorAll('[data-mark-delivered]').forEach(btn => {
+    btn.addEventListener('click', () => updateOrder(btn.dataset.markDelivered, { status: 'delivered' }));
+  });
+}
+
+function openDeliveryModal(orderId) {
+  const order = _cachedOrders.find(o => o._id === orderId);
+  if (!order) return;
+  document.getElementById('del-order-id').value = order._id;
+  document.getElementById('del-order-summary').textContent = `#${String(order._id).slice(-6)} — ${order.productTitle || ''} (${order.buyerName || _pT('role.consumer')})`;
+  document.getElementById('del-status').value = order.status === 'delivered' ? 'delivered' : (order.status === 'out_for_delivery' ? 'out_for_delivery' : 'confirmed');
+  document.getElementById('del-partner').value = order.deliveryPartner || '';
+  document.getElementById('del-date').value = order.deliveryDate || '';
+  document.getElementById('del-tracking').value = order.trackingId || '';
+  document.getElementById('del-notes').value = order.deliveryNotes || '';
+  document.getElementById('delivery-modal').classList.add('open');
+}
+
+document.getElementById('delivery-update-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const orderId = document.getElementById('del-order-id').value;
+  const payload = {
+    status: document.getElementById('del-status').value,
+    deliveryPartner: document.getElementById('del-partner').value,
+    deliveryDate: document.getElementById('del-date').value,
+    trackingId: document.getElementById('del-tracking').value,
+    deliveryNotes: document.getElementById('del-notes').value,
+  };
+  const ok = await updateOrder(orderId, payload, _pT('producer.deliveryUpdated'));
+  if (ok) closeModal('delivery-modal');
+});
+
+async function updateOrder(orderId, payload, customToast) {
+  try {
+    const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.success) {
+      let msg = customToast;
+      if (!msg) {
+        if (payload.status === 'confirmed') msg = _pT('producer.orderAccepted');
+        else if (payload.status === 'rejected') msg = _pT('producer.orderRejected');
+        else msg = _pT('producer.orderStatusUpdated', { status: _pTV('status', payload.status) });
+      }
+      agriToast(msg, 'success');
+      await loadProducerOrders();
+      await loadSalesReport();
+      return true;
+    } else {
+      agriToast(json.message || _pT('producer.orderUpdateFailed'), 'error');
+      return false;
+    }
+  } catch {
+    agriToast(_pT('producer.orderUpdateFailed'), 'error');
+    return false;
+  }
+}
+
+async function loadProducerOrders() {
+  try {
+    const res = await fetch(`${API_BASE}/orders/my-sales`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    _cachedOrders = json.data || [];
+    renderProducerOrders(_cachedOrders);
+  } catch {
+    agriToast(_pT('producer.failedLoadOrders'), 'error');
+  }
+}
+
+// ── Sales Reports ──
+function renderSalesReport(report) {
+  if (!report) return;
+  const c = report.counts || {};
+  document.getElementById('rep-total-sales').textContent = `₹${Number(report.totalSales || 0).toLocaleString('en-IN')}`;
+  document.getElementById('rep-completed-sales').textContent = `₹${Number(report.completedSales || 0).toLocaleString('en-IN')}`;
+  document.getElementById('rep-completed-orders').textContent = c.delivered || 0;
+  document.getElementById('rep-units-sold').textContent = report.totalUnitsSold || 0;
+  document.getElementById('rep-pending').textContent = c.pending || 0;
+  document.getElementById('rep-confirmed').textContent = c.confirmed || 0;
+  document.getElementById('rep-delivery').textContent = c.out_for_delivery || 0;
+  document.getElementById('rep-rejected').textContent = (c.rejected || 0) + (c.cancelled || 0);
+
+  const byProd = report.byProduct || [];
+  document.getElementById('producer-report-body').innerHTML = byProd.map(row => `
+      <tr>
+        <td><strong>${escHtml(row.productTitle)}</strong></td>
+        <td>${row.ordersCount}</td>
+        <td>${row.completedCount}</td>
+        <td>${row.unitsSold} ${escHtml(_pTV('unit', row.unit || 'kg'))}</td>
+        <td><strong>₹${Number(row.revenue || 0).toLocaleString('en-IN')}</strong></td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" style="text-align:center;padding:25px;color:var(--text-muted)">${_pT('producer.noReportData')}</td></tr>`;
+}
+
+async function loadSalesReport() {
+  try {
+    const res = await fetch(`${API_BASE}/orders/sales-report`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success && json.data) {
+      _cachedReport = json.data;
+      renderSalesReport(_cachedReport);
+    }
+  } catch {}
+}
+
+// ── Notifications (New Orders + Pending Deliveries + Unread Messages) ──
+async function loadUnreadConversations() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.success) {
+      _cachedUnreadConvs = (json.data?.conversations || []).filter(c => (c.unread || 0) > 0);
+      renderNotifications();
+    }
+  } catch {}
+}
+
+function renderNotifications() {
+  const pendingOrders = _cachedOrders.filter(o => o.status === 'pending');
+  const readyForDelivery = _cachedOrders.filter(o => o.status === 'confirmed');
+  const unreadMsgCount = _cachedUnreadConvs.reduce((sum, c) => sum + (c.unread || 0), 0);
+  const totalNotifs = pendingOrders.length + readyForDelivery.length + unreadMsgCount;
+
+  ['notif-sidebar-badge', 'notif-top-badge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = totalNotifs;
+    el.style.display = totalNotifs > 0 ? 'inline-block' : 'none';
+  });
+
+  const container = document.getElementById('producer-notifications-list');
+  if (!container) return;
+
+  const items = [];
+  pendingOrders.forEach(o => {
+    const msg = _pT('producer.notifNewOrder', {
+      buyer: o.buyerName || o.buyer?.name || _pT('role.consumer'),
+      product: o.productTitle || o.product?.title || _pT('farmer.thProduce'),
+      qty: o.quantity,
+      unit: _pTV('unit', o.unit || 'kg'),
+    });
+    items.push(`
+      <div class="notif-item order">
+        <div class="notif-icon">🛍️</div>
+        <div class="notif-body">
+          <div>${escHtml(msg)}</div>
+          <div class="notif-time">#${escHtml(String(o._id || '').slice(-6))} • ₹${(Number(o.totalPrice) || 0).toLocaleString('en-IN')}</div>
+        </div>
+        <button type="button" class="btn btn-producer btn-sm" onclick="activateSection('orders')">${_pT('producer.notifViewOrders')}</button>
+      </div>
+    `);
+  });
+
+  readyForDelivery.forEach(o => {
+    const msg = _pT('producer.notifPendingDelivery', {
+      buyer: o.buyerName || o.buyer?.name || _pT('role.consumer'),
+      product: o.productTitle || o.product?.title || _pT('farmer.thProduce'),
+    });
+    items.push(`
+      <div class="notif-item delivery">
+        <div class="notif-icon">🚚</div>
+        <div class="notif-body">
+          <div>${escHtml(msg)}</div>
+          <div class="notif-time">#${escHtml(String(o._id || '').slice(-6))} • ${escHtml(o.deliveryAddress || '')}</div>
+        </div>
+        <button type="button" class="btn btn-accent btn-sm" onclick="activateSection('delivery')">${_pT('producer.notifViewDelivery')}</button>
+      </div>
+    `);
+  });
+
+  _cachedUnreadConvs.forEach(c => {
+    const msg = _pT('producer.notifUnreadMsg', { name: c.name || 'User', count: c.unread });
+    items.push(`
+      <div class="notif-item message">
+        <div class="notif-icon">💬</div>
+        <div class="notif-body">
+          <div>${escHtml(msg)}</div>
+          <div class="notif-time">${escHtml(c.lastMessage || '')}</div>
+        </div>
+        <a href="chat.html?chatWith=${encodeURIComponent(c.userId)}" class="btn btn-outline btn-sm">${_pT('producer.notifReplyChat')}</a>
+      </div>
+    `);
+  });
+
+  container.innerHTML = items.length > 0
+    ? items.join('')
+    : `<div style="text-align:center;padding:32px;color:var(--text-muted)"><div style="font-size:40px;margin-bottom:8px">🔔</div>${_pT('producer.notifEmpty')}</div>`;
+}
+
+// ── Profile ──
+async function loadProducerProfile() {
+  try {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      headers: { Authorization: `Bearer ${Auth.token()}` },
+    });
+    const json = await res.json();
+    if (json.data) {
+      document.getElementById('pp-name').value = json.data.name || '';
+      document.getElementById('pp-company').value = json.data.companyName || '';
+      document.getElementById('pp-phone').value = json.data.phone || '';
+      document.getElementById('pp-city').value = json.data.address?.city || '';
+      document.getElementById('pp-state').value = json.data.address?.state || '';
+    }
+  } catch {}
+}
+
+document.getElementById('producer-profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${Auth.token()}` },
+      body: JSON.stringify({
+        name: document.getElementById('pp-name').value,
+        companyName: document.getElementById('pp-company').value,
+        phone: document.getElementById('pp-phone').value,
+        city: document.getElementById('pp-city').value,
+        state: document.getElementById('pp-state').value,
+      }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      agriToast(_pT('producer.profileUpdated'), 'success');
+      const nextName = document.getElementById('pp-name').value;
+      localStorage.setItem('agri_name', nextName);
+      document.getElementById('user-name').textContent = nextName;
+      document.getElementById('user-avatar').textContent = (nextName || 'P')[0].toUpperCase();
+    }
+  } catch {
+    agriToast(_pT('common.profileUpdateFailed'), 'error');
+  }
+});
+
+document.getElementById('producer-logout').addEventListener('click', () => {
+  Auth.clear();
+  window.location.href = 'login.html';
+});
+
+async function refreshAllProducerData() {
+  await Promise.all([
+    loadProducerProducts(),
+    loadProducerOrders(),
+    loadSalesReport(),
+    loadUnreadConversations(),
+  ]);
+}
+
+window.addEventListener('agri:langchange', () => {
+  updateSelectOptions();
+  updateProducerPageTitle(_pSection);
+  renderProducerProducts(_cachedProducts);
+  renderProducerOrders(_cachedOrders);
+  if (_cachedReport) renderSalesReport(_cachedReport);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateSelectOptions();
+  refreshAllProducerData();
+  setInterval(() => {
+    loadProducerOrders();
+    loadUnreadConversations();
+  }, 10000);
+});
+</script>
+</body>
+</html>
